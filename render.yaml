@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: tempmail
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python tempmail.py --no-browser
+    healthCheckPath: /ping
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: TEMPMAIL_DB_PATH
+        value: /opt/render/project/src/data/tempmail.db
+      - key: TEMPMAIL_ADMIN_USERNAME
+        sync: false
+      - key: TEMPMAIL_ADMIN_PASSWORD
+        sync: false
+      - key: TEMPMAIL_SMTP_HOST
+        sync: false
+      - key: TEMPMAIL_SMTP_PORT
+        sync: false
+      - key: TEMPMAIL_SMTP_USERNAME
+        sync: false
+      - key: TEMPMAIL_SMTP_PASSWORD
+        sync: false
+      - key: TEMPMAIL_SMTP_FROM
+        sync: false
+      - key: TEMPMAIL_DISCORD_URL
+        sync: false

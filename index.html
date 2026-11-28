@@ -1,0 +1,1979 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6fb">
+  <meta name="description" content="TempMail — vos e-mails temporaires, vos groupes et votre espace privé.">
+  <title>TempMail — votre espace e-mail</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f6fb;
+      --surface: #fff;
+      --surface-2: #f8f8fc;
+      --ink: #20233a;
+      --muted: #85899f;
+      --line: #e9eaf2;
+      --purple: #6658e8;
+      --purple-2: #8d68e9;
+      --purple-soft: #f0edff;
+      --green: #22a883;
+      --red: #d84c65;
+      --amber: #b27920;
+      --shadow: 0 18px 55px rgba(37, 39, 75, .075);
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page: #11121b;
+      --surface: #191a27;
+      --surface-2: #202131;
+      --ink: #f2f1fc;
+      --muted: #a0a2b8;
+      --line: #2e3042;
+      --purple-soft: #292541;
+      --shadow: 0 18px 55px rgba(0, 0, 0, .22);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--page); }
+    button, input, textarea, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: inherit; }
+    .icon { width: 19px; height: 19px; flex: 0 0 auto; fill: none; stroke: currentColor;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .icon.sm { width: 16px; height: 16px; }
+    .icon.lg { width: 23px; height: 23px; }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center;
+      gap: 9px; padding: 0 15px; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 700;
+      text-decoration: none; cursor: pointer; transition: .18s ease; }
+    .button:hover { border-color: #cbc6fb; transform: translateY(-1px); box-shadow: 0 8px 20px #39317212; }
+    .button:disabled { opacity: .55; cursor: wait; transform: none; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #6658e866; outline-offset: 3px; }
+    .button.primary { border-color: transparent; color: #fff;
+      background: linear-gradient(120deg, var(--purple), var(--purple-2));
+      box-shadow: 0 8px 18px #6658e833; }
+    .button.quiet { min-height: 38px; padding: 0 11px; background: transparent; border-color: transparent; }
+    .button.danger { color: var(--red); }
+    .field { width: 100%; min-height: 45px; padding: 11px 13px; border: 1px solid var(--line);
+      border-radius: 11px; outline: none; color: var(--ink); background: var(--surface);
+      transition: border-color .15s, box-shadow .15s; }
+    .field:focus { border-color: #9489f3; box-shadow: 0 0 0 4px #6658e817; }
+    textarea.field { min-height: 150px; resize: vertical; }
+    label { display: block; margin: 15px 0 7px; color: var(--muted); font-size: 11px;
+      font-weight: 800; letter-spacing: .075em; text-transform: uppercase; }
+    .eyebrow { color: var(--purple); font-size: 10px; font-weight: 850; letter-spacing: .16em;
+      text-transform: uppercase; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px;
+      border-radius: 999px; background: var(--purple-soft); color: var(--purple);
+      font-size: 10px; font-weight: 850; letter-spacing: .035em; white-space: nowrap; }
+    .badge.beta { background: #fff4d8; color: #94620e; }
+    .badge.vip { background: #fff4d8; color: #94620e; }
+    .badge.admin { background: #fee7e7; color: #a52b35; }
+    .muted { color: var(--muted); }
+    .subtle { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .status { min-height: 20px; margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    .status.error { color: var(--red); }
+    .status.success { color: var(--green); }
+
+    .auth-screen { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, .82fr);
+      background: var(--surface); }
+    .auth-art { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden; position: relative; padding: clamp(32px, 6vw, 82px);
+      color: #fff; background: radial-gradient(ellipse at 18% 0%, #a693ff 0, transparent 36%),
+      radial-gradient(ellipse at 100% 80%, #d563cb 0, transparent 34%),
+      linear-gradient(145deg, #4237a1 0%, #6655db 48%, #7854cb 100%);
+      animation: auth-art-in .55s cubic-bezier(.2,.7,.3,1) both; }
+    .auth-art:before, .auth-art:after { content: ""; position: absolute; border: 1px solid #ffffff2b;
+      border-radius: 50%; pointer-events: none; }
+    .auth-art:before { width: 560px; height: 560px; right: -210px; top: 17%; box-shadow: 0 0 0 52px #ffffff08,
+      0 0 0 110px #ffffff07; }
+    .auth-art:after { width: 350px; height: 350px; left: -180px; bottom: -155px; box-shadow: 0 0 0 42px #ffffff08; }
+    .auth-brand, .auth-copy, .auth-foot { position: relative; z-index: 1; }
+    .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px;
+      color: #fff; background: #ffffff20; border: 1px solid #ffffff3b; }
+    .brand-lockup { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 850; letter-spacing: -.025em; }
+    .auth-copy { max-width: 600px; margin: 72px 0; }
+    .auth-copy h1 { max-width: 560px; margin: 20px 0; font-size: clamp(42px, 6vw, 76px);
+      line-height: .99; letter-spacing: -.065em; }
+    .auth-copy p { max-width: 450px; color: #ffffffc9; font-size: 16px; line-height: 1.75; }
+    .auth-perks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+    .auth-perks span { display: inline-flex; align-items: center; gap: 8px; padding: 10px 12px;
+      border: 1px solid #ffffff35; border-radius: 999px; background: #ffffff13; font-size: 12px; }
+    .auth-foot { color: #ffffffa8; font-size: 11px; }
+    .auth-side { display: grid; place-items: center; padding: 32px; }
+    .auth-card { width: min(100%, 430px); padding: clamp(24px, 4vw, 42px);
+      animation: auth-card-in .45s .08s cubic-bezier(.2,.7,.3,1) both; }
+    .auth-card h2 { margin: 12px 0 5px; font-size: 28px; letter-spacing: -.045em; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+      border-radius: 12px; background: var(--surface-2); }
+    .auth-tabs button { padding: 10px; border: 0; border-radius: 9px; color: var(--muted);
+      background: transparent; font-size: 12px; font-weight: 750; cursor: pointer; }
+    .auth-tabs button.active { color: var(--ink); background: var(--surface); box-shadow: 0 2px 8px #11111a12; }
+    .auth-form .button { width: 100%; margin-top: 18px; }
+    .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--muted); font-size: 11px; }
+    .auth-divider:before, .auth-divider:after { content: ""; height: 1px; flex: 1; background: var(--line); }
+    .auth-card .button.guest { width: 100%; }
+    .secure-note { margin: 20px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: center; }
+
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+      padding: 23px 15px 16px; border-right: 1px solid var(--line); background: var(--surface); }
+    .sidebar-brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 24px;
+      font-size: 16px; font-weight: 900; letter-spacing: -.035em; }
+    .sidebar-brand .brand-mark { width: 35px; height: 35px; border: 0;
+      background: linear-gradient(140deg, var(--purple), var(--purple-2)); }
+    .side-label { margin: 13px 10px 7px; color: #a0a2b5; font-size: 9px;
+      font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 4px; }
+    .nav-link { min-height: 42px; display: flex; align-items: center; gap: 11px; padding: 0 11px;
+      border: 0; border-radius: 11px; color: #777b91; background: transparent;
+      text-align: left; font-size: 12px; font-weight: 700; cursor: pointer; transition: .15s; }
+    .nav-link:hover { color: var(--ink); background: var(--surface-2); }
+    .nav-link.active { color: var(--purple); background: var(--purple-soft); }
+    .nav-link .nav-count { margin-left: auto; font-size: 10px; color: var(--muted); }
+    .sidebar-spacer { flex: 1; }
+    .sidebar-vip { padding: 15px; border-radius: 15px; color: #fff;
+      background: linear-gradient(140deg, #5645c6, #a45bcd); }
+    .sidebar-vip strong { display: block; margin: 9px 0 5px; font-size: 13px; }
+    .sidebar-vip p { margin: 0 0 12px; color: #ffffffc9; font-size: 10px; line-height: 1.5; }
+    .sidebar-vip a { display: inline-flex; padding: 7px 10px; border-radius: 9px; color: #4838a8;
+      background: #fff; font-size: 10px; font-weight: 800; text-decoration: none; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 7px 0;
+      border-top: 1px solid var(--line); }
+    .avatar { width: 35px; height: 35px; flex: 0 0 auto; display: grid; place-items: center;
+      overflow: hidden; border-radius: 12px; color: #fff; background: linear-gradient(140deg, var(--purple), #b164c8);
+      font-size: 12px; font-weight: 850; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .sidebar-user-info { min-width: 0; flex: 1; }
+    .sidebar-user-info strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+    .sidebar-user-info span { color: var(--muted); font-size: 10px; }
+    .icon-button { width: 36px; height: 36px; display: inline-grid; place-items: center; flex: 0 0 auto;
+      border: 1px solid transparent; border-radius: 11px; color: var(--muted); background: transparent; cursor: pointer; }
+    .icon-button:hover { border-color: var(--line); color: var(--ink); background: var(--surface-2); }
+
+    .main-column { min-width: 0; }
+    .topbar { height: 72px; display: flex; align-items: center; gap: 18px; padding: 0 clamp(20px, 4vw, 54px);
+      border-bottom: 1px solid var(--line); background: var(--surface); }
+    .topbar-title { min-width: 130px; font-size: 14px; font-weight: 800; letter-spacing: -.02em; }
+    .global-search { max-width: 470px; flex: 1; position: relative; }
+    .global-search .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .global-search input { width: 100%; height: 38px; padding: 0 12px 0 38px; border: 1px solid transparent;
+      border-radius: 11px; outline: none; color: var(--ink); background: var(--surface-2); font-size: 11px; }
+    .global-search input:focus { border-color: #c6c1f4; }
+    .topbar-actions { display: flex; align-items: center; gap: 7px; margin-left: auto; }
+    .topbar .button { min-height: 38px; font-size: 11px; }
+    .content { width: min(1220px, 100%); margin: 0 auto; padding: 34px clamp(18px, 4vw, 54px) 60px; }
+    .content.view-enter { animation: view-enter .28s cubic-bezier(.2,.7,.3,1) both; }
+    @keyframes auth-art-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes auth-card-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes view-enter { from { opacity: .35; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+    .welcome-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 24px; }
+    .welcome-row h1 { margin: 8px 0 4px; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.055em; }
+    .welcome-row p { margin: 0; color: var(--muted); font-size: 12px; }
+    .welcome-date { color: var(--muted); font-size: 11px; }
+    .address-card { position: relative; display: flex; align-items: center; gap: 18px; padding: 23px;
+      border: 1px solid #e8e5fd; border-radius: var(--radius); background:
+      radial-gradient(ellipse at 100% 0%, #8b75f31a, transparent 42%), var(--surface);
+      box-shadow: var(--shadow); }
+    .address-icon { width: 48px; height: 48px; display: grid; place-items: center; flex: 0 0 auto;
+      border-radius: 15px; color: #fff; background: linear-gradient(145deg, #6658e8, #a36be9); }
+    .address-info { min-width: 0; flex: 1; }
+    .address-info small { display: block; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .address-info strong { display: block; overflow: hidden; margin-top: 5px; font-size: clamp(14px, 2vw, 19px);
+      font-weight: 800; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+    .address-actions { display: flex; gap: 8px; }
+    .address-actions .button { min-height: 39px; font-size: 11px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 17px 0 25px; }
+    .stat-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 15px;
+      border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+    .stat-icon { width: 38px; height: 38px; display: grid; place-items: center; flex: 0 0 auto;
+      border-radius: 12px; color: var(--purple); background: var(--purple-soft); }
+    .stat-card:nth-child(2) .stat-icon { color: #1d9a7a; background: #e7f7f1; }
+    .stat-card:nth-child(3) .stat-icon { color: #d1813c; background: #fff2e6; }
+    .stat-card:nth-child(4) .stat-icon { color: #7a68d9; background: #f0edff; }
+    .stat-copy { min-width: 0; }
+    .stat-copy span { display: block; color: var(--muted); font-size: 10px; }
+    .stat-copy strong { display: block; margin-top: 2px; font-size: 18px; letter-spacing: -.04em; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin: 27px 0 13px; }
+    .section-heading h2 { margin: 0; font-size: 15px; letter-spacing: -.025em; }
+    .section-heading .subtle { margin: 3px 0 0; }
+    .section-heading .button { min-height: 35px; font-size: 10px; }
+    .panel { min-width: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 8px 30px #27294c08; }
+    .toolbar { display: flex; align-items: center; gap: 9px; padding: 13px 15px; border-bottom: 1px solid var(--line); }
+    .toolbar .field { min-height: 36px; padding: 8px 10px; font-size: 11px; }
+    .toolbar-spacer { flex: 1; }
+    .message-list { min-height: 140px; }
+    .message-row { width: 100%; min-width: 0; display: grid;
+      grid-template-columns: 34px minmax(120px, .7fr) minmax(150px, 1.7fr) auto;
+      align-items: center; gap: 12px; padding: 13px 16px; border: 0;
+      border-bottom: 1px solid var(--line); border-left: 3px solid transparent;
+      color: inherit; background: var(--surface);
+      font: inherit; text-align: left; appearance: none; position: relative; cursor: pointer;
+      transition: background .16s ease, transform .16s ease; }
+    .message-row:last-child { border-bottom: 0; }
+    .message-row:hover { background: var(--surface-2); transform: translateX(2px); }
+    .message-row:focus-visible { outline: 3px solid #6658e866; outline-offset: -3px; z-index: 1; }
+    .message-row.unread { border-left-color: var(--purple); padding-left: 13px; }
+    .message-row.unread .message-from, .message-row.unread .message-subject { color: var(--ink); font-weight: 800; }
+    .sender-avatar { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 11px;
+      color: #6658d1; background: #f0edff; font-size: 11px; font-weight: 850; }
+    .message-from, .message-subject { overflow: hidden; color: var(--muted); font-size: 11px;
+      text-overflow: ellipsis; white-space: nowrap; }
+    .message-subject { color: var(--ink); font-weight: 650; }
+    .message-date { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .empty-state { display: grid; place-items: center; gap: 8px; min-height: 190px; padding: 25px; color: var(--muted); text-align: center; }
+    .empty-state .empty-icon { width: 48px; height: 48px; display: grid; place-items: center;
+      border-radius: 16px; color: var(--purple); background: var(--purple-soft); }
+    .empty-state strong { color: var(--ink); font-size: 13px; }
+    .empty-state span { max-width: 350px; font-size: 11px; line-height: 1.6; }
+    .mail-detail { width: min(100%, 900px); margin: 0 auto; padding: clamp(20px, 4vw, 36px);
+      box-shadow: var(--shadow); }
+    .mail-detail h2 { margin: 18px 0; font-size: 22px; letter-spacing: -.04em; overflow-wrap: anywhere; }
+    .mail-meta { display: grid; gap: 6px; padding: 14px; border-radius: 12px; color: var(--muted);
+      background: var(--surface-2); font-size: 11px; overflow-wrap: anywhere; }
+    .mail-actions { margin-top: 14px; }
+    .mail-body { min-height: 180px; margin-top: 18px; padding: 20px; border: 1px solid var(--line);
+      border-radius: 14px; background: var(--surface-2); font-size: 13px; line-height: 1.8;
+      white-space: pre-wrap; overflow-wrap: anywhere; }
+    .compose-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(230px, .75fr); gap: 17px; }
+    .compose-panel { padding: 22px; }
+    .compose-panel h2 { margin: 0; font-size: 18px; }
+    .compose-side { padding: 20px; }
+    .compose-side h3 { margin: 0 0 8px; font-size: 13px; }
+    .compose-side li { margin: 9px 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
+    .two-column { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(250px, .7fr); gap: 17px; }
+    .group-list { display: grid; gap: 8px; padding: 12px; }
+    .groups-layout { grid-template-columns: minmax(210px, .72fr) minmax(0, 1.8fr); }
+    .group-item { display: flex; align-items: center; gap: 10px; padding: 11px;
+      border: 1px solid transparent; border-radius: 12px; text-align: left; background: transparent; cursor: pointer; }
+    .group-item:hover, .group-item.active { border-color: var(--line); background: var(--surface-2); }
+    .group-item.active { border-color: #d9d4fb; }
+    .group-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px;
+      color: var(--purple); background: var(--purple-soft); }
+    .group-item strong { display: block; font-size: 11px; }
+    .group-item small { color: var(--muted); font-size: 10px; }
+    .group-workspace { min-height: 510px; display: flex; flex-direction: column; padding: 17px; }
+    .group-head { display: flex; align-items: center; gap: 11px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .group-head h2 { margin: 0; font-size: 14px; }
+    .group-head p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+    .group-head .button { margin-left: auto; min-height: 34px; font-size: 10px; }
+    .chat-stream { min-height: 250px; flex: 1; overflow: auto; padding: 13px 2px; }
+    .chat-message { display: flex; gap: 9px; margin: 14px 0; }
+    .chat-message.mine { justify-content: flex-end; }
+    .chat-bubble { max-width: min(82%, 480px); padding: 10px 12px; border: 1px solid var(--line);
+      border-radius: 5px 14px 14px; background: var(--surface-2); }
+    .chat-message.mine .chat-bubble { border-color: transparent; border-radius: 14px 5px 14px 14px;
+      color: #fff; background: linear-gradient(130deg, #6658e8, #8660dc); }
+    .chat-author { display: block; margin-bottom: 3px; font-size: 9px; font-weight: 800; opacity: .76; }
+    .chat-badge { margin-left: 4px; padding: 3px 6px; font-size: 8px; vertical-align: middle; }
+    .chat-text { margin: 0; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .chat-time { display: block; margin-top: 5px; font-size: 9px; opacity: .62; text-align: right; }
+    .chat-image { display: block; max-width: min(100%, 330px); max-height: 300px; margin-top: 7px; border-radius: 9px; }
+    .chat-quote { margin: 4px 0 8px; padding: 6px 8px; border-left: 2px solid var(--purple);
+      border-radius: 0 7px 7px 0; background: #6658e812; font-size: 10px; }
+    .chat-quote strong, .chat-quote span { display: block; }
+    .chat-quote span { margin-top: 2px; opacity: .8; overflow-wrap: anywhere; }
+    .chat-actions, .chat-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+    .chat-actions button, .chat-reactions button { min-height: 25px; padding: 3px 7px; border: 1px solid var(--line);
+      border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 10px; cursor: pointer; }
+    .chat-actions button:hover, .chat-reactions button:hover, .chat-reactions button.active { border-color: var(--purple); }
+    .reply-preview, .gif-preview { display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+      padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 11px; }
+    .reply-preview span, .gif-preview span { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+    .reply-preview button, .gif-preview button { border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+    .chat-compose { display: flex; align-items: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .chat-compose textarea { min-height: 44px; max-height: 110px; flex: 1; resize: vertical; }
+    .chat-compose .button { min-height: 42px; }
+    label.gif-upload { display: inline-flex; align-items: center; margin: 0; cursor: pointer;
+      font-size: 11px; letter-spacing: normal; text-transform: none; }
+    .chat-layout { grid-template-columns: minmax(210px, .7fr) minmax(0, 1.8fr); }
+    .chat-peer-list { display: grid; gap: 7px; padding: 12px; }
+    .chat-peer { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px;
+      border: 1px solid transparent; border-radius: 12px; text-align: left; background: transparent; cursor: pointer; }
+    .chat-peer:hover, .chat-peer.active { border-color: var(--line); background: var(--surface-2); }
+    .chat-peer strong { display: block; overflow: hidden; max-width: 150px; font-size: 11px; text-overflow: ellipsis; }
+    .chat-peer small { display: block; color: var(--muted); font-size: 9px; overflow-wrap: anywhere; }
+    .direct-workspace { min-height: 520px; display: flex; flex-direction: column; padding: 17px; }
+    .direct-head { display: flex; align-items: center; gap: 11px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .direct-head h2 { margin: 0; font-size: 14px; }
+    .direct-head p { margin: 3px 0 0; color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
+    .direct-head .button { margin-left: auto; min-height: 36px; }
+    .chat-compose-wrap { position: relative; border-top: 1px solid var(--line); padding-top: 12px; }
+    .chat-compose-wrap .chat-compose { border: 0; padding: 0; }
+    .emoji-picker { position: absolute; z-index: 3; left: 0; bottom: 56px; display: grid;
+      grid-template-columns: repeat(8, 1fr); gap: 3px; width: min(280px, 85vw); padding: 9px;
+      border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); }
+    .emoji-picker button { min-width: 30px; min-height: 30px; padding: 2px; border: 0; box-shadow: none;
+      background: transparent; font-size: 18px; }
+    .voice-player { display: block; max-width: 290px; width: 100%; height: 36px; margin-top: 7px; }
+    .call-label { color: var(--muted); font-size: 10px; }
+    .call-status { margin: 13px 0; color: var(--muted); font-size: 12px; text-align: center; }
+    .call-status.error { color: var(--red); }
+    .call-controls { display: flex; justify-content: center; gap: 9px; }
+    .call-controls .button { min-width: 110px; }
+    .call-remote { display: block; width: 100%; height: 38px; margin: 10px 0; }
+    .voice-recording { color: var(--red); font-size: 10px; font-weight: 750; }
+    .group-vip-badge { margin-left: 5px; vertical-align: middle; }
+    .group-aside { padding: 17px; }
+    .group-aside h3 { margin: 0 0 10px; font-size: 12px; }
+    .member-line { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .member-line:last-of-type { border: 0; }
+    .member-line .avatar { width: 29px; height: 29px; border-radius: 10px; font-size: 10px; }
+    .member-line strong { font-size: 10px; }
+    .premium-card { position: relative; overflow: hidden; padding: 27px; border-radius: 19px; color: #fff;
+      background: radial-gradient(ellipse at 100% 0%, #e196f454, transparent 35%),
+      linear-gradient(130deg, #403581, #644dd3 53%, #9857bf); box-shadow: 0 20px 50px #5c45c833; }
+    .premium-card h2 { margin: 13px 0 8px; font-size: clamp(23px, 4vw, 35px); letter-spacing: -.05em; }
+    .premium-card p { max-width: 560px; color: #ffffffc9; font-size: 12px; line-height: 1.7; }
+    .premium-perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin: 18px 0; }
+    .premium-perk { padding: 13px; border: 1px solid #ffffff2c; border-radius: 13px; background: #ffffff12; }
+    .premium-perk strong { display: block; margin-top: 8px; font-size: 11px; }
+    .premium-perk span { display: block; margin-top: 3px; color: #ffffffb8; font-size: 9px; }
+    .premium-card .button { color: #4939a7; background: #fff; border-color: #fff; }
+    .profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .7fr); gap: 16px; }
+    .profile-panel { padding: 21px; }
+    .profile-hero { display: flex; align-items: center; gap: 15px; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .profile-hero .avatar { width: 62px; height: 62px; border-radius: 19px; font-size: 20px; }
+    .profile-hero h2 { margin: 0; font-size: 17px; }
+    .profile-hero p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .profile-form .button { margin-top: 14px; }
+    .vip-status { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px;
+      background: var(--surface-2); font-size: 11px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; max-width: min(390px, calc(100vw - 32px));
+      display: flex; align-items: center; gap: 10px; padding: 13px 16px; border: 1px solid var(--line);
+      border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); font-size: 12px; }
+    .toast.error { border-color: #f0c4ce; color: var(--red); }
+    .overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px;
+      background: #17172a80; backdrop-filter: blur(7px); animation: overlay-in .16s ease both; }
+    .modal { width: min(100%, 460px); padding: 24px; border: 1px solid var(--line);
+      border-radius: 18px; background: var(--surface); box-shadow: var(--shadow);
+      animation: modal-in .2s cubic-bezier(.2,.7,.3,1) both; }
+    @keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .beta-note { margin-top: 14px; padding: 11px; border-radius: 11px; color: var(--amber);
+      background: #fff7e7; font-size: 10px; line-height: 1.55; }
+    .mobile-bar { display: none; }
+    @media (max-width: 1050px) {
+      .app-shell { grid-template-columns: 218px minmax(0, 1fr); }
+      .sidebar { padding-inline: 11px; }
+      .content { padding-inline: 25px; }
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar { padding-inline: 25px; }
+    }
+    @media (max-width: 760px) {
+      .auth-screen { grid-template-columns: 1fr; }
+      .auth-art { min-height: auto; padding: 27px 25px 31px; }
+      .auth-copy { margin: 50px 0 22px; }
+      .auth-copy h1 { max-width: 530px; font-size: clamp(39px, 11vw, 58px); }
+      .auth-copy p { font-size: 13px; }
+      .auth-perks { margin-top: 18px; }
+      .auth-foot { display: none; }
+      .auth-side { padding: 16px 18px 36px; }
+      .app-shell { display: block; padding-bottom: 68px; }
+      .sidebar { display: none; }
+      .topbar { height: 61px; gap: 9px; padding: 0 15px; }
+      .topbar-title { min-width: 0; font-size: 13px; }
+      .global-search { max-width: none; }
+      .global-search input { height: 35px; }
+      .topbar-actions .button span { display: none; }
+      .topbar-actions .button { width: 36px; min-height: 36px; padding: 0; }
+      .content { padding: 23px 15px 40px; }
+      .welcome-row { align-items: flex-start; }
+      .welcome-date { display: none; }
+      .address-card { flex-wrap: wrap; gap: 11px; padding: 16px; }
+      .address-icon { width: 40px; height: 40px; }
+      .address-info { width: calc(100% - 55px); flex: 1; }
+      .address-actions { width: 100%; }
+      .address-actions .button { flex: 1; }
+      .stat-grid { gap: 9px; margin: 12px 0 22px; }
+      .stat-card { gap: 8px; padding: 11px; }
+      .stat-icon { width: 32px; height: 32px; border-radius: 10px; }
+      .stat-copy strong { font-size: 16px; }
+      .message-row { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 9px; padding: 12px; }
+      .message-from { grid-column: 2; grid-row: 1; }
+      .message-subject { grid-column: 2; grid-row: 2; }
+      .message-date { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+      .sender-avatar { grid-row: 1 / span 2; }
+      .toolbar { flex-wrap: wrap; }
+      .compose-layout, .two-column, .profile-grid { grid-template-columns: 1fr; }
+      .premium-perks { grid-template-columns: 1fr; }
+      .group-workspace { min-height: 460px; }
+      .mobile-bar { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(6,1fr);
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+        background: var(--surface); }
+      .mobile-bar button { display: grid; justify-items: center; gap: 3px; padding: 5px 2px;
+        border: 0; color: var(--muted); background: transparent; font-size: 8px; cursor: pointer; }
+      .mobile-bar button.active { color: var(--purple); }
+      .mobile-bar .icon { width: 19px; height: 19px; }
+    }
+    @media (max-width: 390px) {
+      .content { padding-inline: 11px; }
+      .topbar { padding-inline: 10px; }
+      .global-search input { padding-left: 32px; }
+      .welcome-row h1 { font-size: 25px; }
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+      .chat-compose { flex-wrap: wrap; }
+      .chat-compose textarea { flex-basis: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *:before, *:after {
+        animation: none !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sr-only" aria-hidden="true">
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 4h16l2 11v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4L4 4Z"/><path d="M2 14h6l2 3h4l2-3h6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="m2 8 5 4 5-8 5 8 5-4-2 12H4L2 8Z"/><path d="M5 16h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-attachment" viewBox="0 0 24 24"><path d="m21.4 11.1-8.5 8.5a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+  </svg>
+
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-art">
+      <div class="auth-brand brand-lockup"><span class="brand-mark"><svg class="icon"><use href="#i-mail"/></svg></span>TempMail</div>
+      <div class="auth-copy">
+        <span class="badge" style="color:#fff;background:#ffffff20"><svg class="icon sm"><use href="#i-spark"/></svg> Simple. Privé. À toi.</span>
+        <h1>Ta boîte mail,<br>en mieux.</h1>
+        <p>Un espace e-mail temporaire élégant pour garder le contrôle de ta boîte principale — avec une communauté pour échanger.</p>
+        <div class="auth-perks">
+          <span><svg class="icon sm"><use href="#i-shield"/></svg> Confidentialité d’abord</span>
+          <span><svg class="icon sm"><use href="#i-users"/></svg> Groupes gratuits en bêta</span>
+          <span><svg class="icon sm"><use href="#i-crown"/></svg> Offre VIP disponible</span>
+        </div>
+      </div>
+      <div class="auth-foot">TempMail · Espace privé et communautaire</div>
+    </div>
+    <div class="auth-side">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="active" data-auth-tab="login">Connexion</button>
+          <button type="button" data-auth-tab="register">Créer un compte</button>
+        </div>
+        <h2 id="auth-title">Ravi de te revoir.</h2>
+        <p id="auth-subtitle" class="subtle">Connecte-toi pour retrouver tes adresses et tes messages.</p>
+        <form id="auth-form" class="auth-form">
+          <label for="auth-username">Identifiant</label>
+          <input class="field" id="auth-username" name="username" minlength="3" maxlength="30" autocomplete="username" required>
+          <label for="auth-password">Mot de passe</label>
+          <input class="field" id="auth-password" name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
+          <button id="auth-submit" class="button primary" type="submit"><svg class="icon sm"><use href="#i-arrow"/></svg><span>Se connecter</span></button>
+        </form>
+        <div id="auth-status" class="status" role="status" aria-live="polite"></div>
+        <div class="auth-divider">ou</div>
+        <button id="guest-button" class="button guest" type="button"><svg class="icon sm"><use href="#i-user"/></svg> Continuer en invité</button>
+        <p class="secure-note"><svg class="icon sm" style="vertical-align:middle"><use href="#i-lock"/></svg> Tes identifiants sont protégés. En invité, tes boîtes sont temporaires.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span class="brand-mark"><svg class="icon"><use href="#i-mail"/></svg></span>TempMail</div>
+      <div class="side-label">Espace</div>
+      <nav class="nav-list" aria-label="Navigation">
+        <button class="nav-link active" data-view="home"><svg class="icon"><use href="#i-grid"/></svg> Vue d’ensemble</button>
+        <button class="nav-link" data-view="inbox"><svg class="icon"><use href="#i-inbox"/></svg> Boîte de réception <span id="nav-unread" class="nav-count">0</span></button>
+        <button class="nav-link" data-view="sent"><svg class="icon"><use href="#i-send"/></svg> Messages envoyés</button>
+        <button class="nav-link" data-view="chats"><svg class="icon"><use href="#i-chat"/></svg> Messages & appels</button>
+        <button class="nav-link" data-view="groups"><svg class="icon"><use href="#i-users"/></svg> Groupes <span class="badge beta">BÊTA</span></button>
+      </nav>
+      <div class="side-label">Compte</div>
+      <nav class="nav-list">
+        <button class="nav-link" data-view="profile"><svg class="icon"><use href="#i-user"/></svg> Mon profil</button>
+        <button class="nav-link" data-view="vip"><svg class="icon"><use href="#i-crown"/></svg> VIP <span class="badge beta">BÊTA</span></button>
+        <button id="admin-nav" class="nav-link hidden" data-view="admin"><svg class="icon"><use href="#i-shield"/></svg> Administration</button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-vip">
+        <svg class="icon"><use href="#i-spark"/></svg>
+        <strong>Découvre TempMail VIP</strong>
+        <p>Plus d’adresses et des avantages communautaires.</p>
+        <a href="#" data-view-link="vip">En savoir plus <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="sidebar-user">
+        <div id="side-avatar" class="avatar">T</div>
+        <div class="sidebar-user-info"><strong id="side-name">TempMail</strong><span id="side-plan">Compte gratuit</span></div>
+        <button id="logout-button" class="icon-button" type="button" title="Déconnexion" aria-label="Déconnexion"><svg class="icon sm"><use href="#i-logout"/></svg></button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div id="top-title" class="topbar-title">Vue d’ensemble</div>
+        <div class="global-search"><svg class="icon sm"><use href="#i-search"/></svg><input id="global-search" type="search" placeholder="Rechercher un message…" aria-label="Rechercher"></div>
+        <div class="topbar-actions">
+          <button id="theme-button" class="button" type="button" aria-label="Changer le thème"><svg class="icon sm"><use href="#i-moon"/></svg></button>
+          <button class="button primary" type="button" data-view-link="compose"><svg class="icon sm"><use href="#i-plus"/></svg><span>Écrire</span></button>
+        </div>
+      </header>
+      <main id="main-content" class="content" tabindex="-1"></main>
+    </div>
+    <nav class="mobile-bar" aria-label="Navigation mobile">
+      <button class="active" data-view="home"><svg class="icon"><use href="#i-grid"/></svg>Accueil</button>
+      <button data-view="inbox"><svg class="icon"><use href="#i-inbox"/></svg>Boîte</button>
+      <button data-view="chats"><svg class="icon"><use href="#i-chat"/></svg>Chat</button>
+      <button data-view="groups"><svg class="icon"><use href="#i-users"/></svg>Groupes</button>
+      <button data-view="compose"><svg class="icon"><use href="#i-send"/></svg>Écrire</button>
+      <button data-view="profile"><svg class="icon"><use href="#i-user"/></svg>Profil</button>
+    </nav>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <div id="call-root"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      var state = { user: null, mailboxes: [], activeMailboxId: null, groups: [], messages: [],
+        sent: [], peers: [], selectedPeer: "", chatCursor: 0, chatMessages: [],
+        selectedGroup: null, view: "home",
+        search: "", timer: null, callTimer: null, callCursor: 0, incomingCall: null,
+        call: null, pendingOffers: {}, pendingIce: {}, rejectedIncoming: {},
+        toastTimer: null, unread: 0, detailId: null, replyMessage: null,
+        composeDraft: null, replyTarget: null, selectedGif: null, authMode: "login" };
+      var main = document.getElementById("main-content");
+      main.addEventListener("animationend", function (event) {
+        if (event.target === main && event.animationName === "view-enter") main.classList.remove("view-enter");
+      });
+      function animateMain() {
+        main.classList.remove("view-enter");
+        void main.offsetWidth;
+        main.classList.add("view-enter");
+      }
+      function startInboxPolling() {
+        clearInterval(state.timer);
+        state.timer = setInterval(function () {
+          if (!document.hidden) refreshInbox();
+        }, 6000);
+      }
+      var titles = { home: "Vue d’ensemble", inbox: "Boîte de réception", compose: "Nouveau message",
+        sent: "Messages envoyés", chats: "Messages & appels", groups: "Mes groupes",
+        profile: "Mon profil", vip: "TempMail VIP",
+        admin: "Administration" };
+      function icon(name, extra) {
+        return '<svg class="icon ' + (extra || "") + '" aria-hidden="true"><use href="#i-' + name + '"></use></svg>';
+      }
+      function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      }
+      function selectedMailbox() {
+        return state.mailboxes.find(function (box) { return Number(box.id) === Number(state.activeMailboxId); }) || state.mailboxes[0] || null;
+      }
+      async function api(path, options) {
+        options = options || {};
+        var headers = new Headers(options.headers || {});
+        headers.set("Accept", "application/json");
+        if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
+          headers.set("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8");
+        }
+        var response;
+        try {
+          response = await fetch(path, Object.assign({ credentials: "same-origin", cache: "no-store" }, options, { headers: headers }));
+        } catch (error) {
+          throw new Error("Impossible de joindre le serveur TempMail. Vérifie que le serveur est démarré.");
+        }
+        var type = response.headers.get("content-type") || "";
+        var data = type.indexOf("application/json") !== -1 ? await response.json() : {};
+        if (!response.ok) throw new Error(data.error || "La demande a échoué (" + response.status + ").");
+        return data;
+      }
+      function sendCallSignal(call, kind, payload) {
+        return api("/api/calls/signal", { method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ call_id: call.id, kind: kind, payload: payload || {} }) });
+      }
+      function callStatus(text, error) {
+        var target = document.getElementById("call-status");
+        if (!target) return;
+        target.className = "call-status" + (error ? " error" : "");
+        target.textContent = text;
+      }
+      function renderCallOverlay() {
+        var root = document.getElementById("call-root");
+        var call = state.call;
+        var incoming = state.incomingCall;
+        if (!call && !incoming) { root.innerHTML = ""; root.dataset.call = ""; return; }
+        var current = call || incoming;
+        var id = call ? call.id : incoming.id;
+        var mode = call ? "active" : "incoming";
+        if (root.dataset.call === id + ":" + mode) return;
+        root.dataset.call = id + ":" + mode;
+        var name = call ? call.peerName :
+          (incoming.display_name || incoming.username || incoming.address || "Contact");
+        if (mode === "incoming") {
+          root.innerHTML = '<div class="overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="call-title">' +
+            '<div class="modal-head"><h2 id="call-title">Appel entrant</h2><span class="badge">Audio</span></div>' +
+            '<p class="call-status">' + escapeHtml(name) + ' souhaite t’appeler.</p><div class="call-controls">' +
+            '<button class="button danger" type="button" data-action="reject-call" data-call="' + escapeHtml(id) + '">Refuser</button>' +
+            '<button class="button primary" type="button" data-action="accept-call" data-call="' + escapeHtml(id) + '">' +
+            icon("phone", "sm") + 'Répondre</button></div></section></div>';
+          return;
+        }
+        root.innerHTML = '<div class="overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="call-title">' +
+          '<div class="modal-head"><h2 id="call-title">Appel audio</h2><span class="badge">TempMail</span></div>' +
+          '<p class="call-status" id="call-status">' + escapeHtml(call.statusText || "Connexion au micro…") + '</p>' +
+          '<p class="subtle">Appel pair-à-pair : ton adresse IP peut être visible par ton correspondant.</p>' +
+          '<audio class="call-remote" id="call-remote" autoplay playsinline controls aria-label="Audio reçu"></audio>' +
+          '<div class="call-controls"><button class="button danger" type="button" data-action="end-call">' +
+          icon("phone", "sm") + 'Raccrocher</button></div></section></div>';
+      }
+      async function setupPeerConnection(call, remoteOffer) {
+        if (call.setupPromise) return call.setupPromise;
+        call.setupPromise = (async function () {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia
+              || !window.RTCPeerConnection) {
+            throw new Error("Les appels audio nécessitent un navigateur compatible et une connexion HTTPS.");
+          }
+          call.statusText = "Autorise l’accès au micro…";
+          renderCallOverlay();
+          var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (state.call !== call) {
+            stream.getTracks().forEach(function (track) { track.stop(); });
+            return;
+          }
+          call.localStream = stream;
+          var peer = new RTCPeerConnection({ iceServers: state.iceServers || [] });
+          call.pc = peer;
+          stream.getTracks().forEach(function (track) { peer.addTrack(track, stream); });
+          peer.ontrack = function (event) {
+            var audio = document.getElementById("call-remote");
+            if (!audio) return;
+            audio.srcObject = event.streams[0];
+            audio.play().catch(function () { callStatus("Clique sur lecture pour entendre ton contact."); });
+          };
+          peer.onicecandidate = function (event) {
+            sendCallSignal(call, "ice", { candidate: event.candidate
+              ? event.candidate.toJSON() : null }).catch(function (error) {
+              if (state.call === call) callStatus(error.message, true);
+            });
+          };
+          peer.onconnectionstatechange = function () {
+            if (state.call !== call) return;
+            if (peer.connectionState === "connected") {
+              call.statusText = "Appel connecté · " + call.peerName;
+              callStatus(call.statusText);
+            } else if (peer.connectionState === "failed") {
+              callStatus("Connexion impossible. Vérifie la configuration STUN/TURN du serveur.", true);
+            }
+          };
+          if (remoteOffer) {
+            await peer.setRemoteDescription(remoteOffer);
+            delete state.pendingOffers[call.id];
+            var pending = state.pendingIce[call.id] || [];
+            for (var index = 0; index < pending.length; index += 1) {
+              await peer.addIceCandidate(pending[index]);
+            }
+            delete state.pendingIce[call.id];
+            var answer = await peer.createAnswer();
+            await peer.setLocalDescription(answer);
+            await sendCallSignal(call, "answer", {
+              type: peer.localDescription.type, sdp: peer.localDescription.sdp
+            });
+            call.statusText = "Appel en cours avec " + call.peerName;
+            callStatus(call.statusText);
+          } else {
+            var offer = await peer.createOffer();
+            await peer.setLocalDescription(offer);
+            await sendCallSignal(call, "offer", {
+              type: peer.localDescription.type, sdp: peer.localDescription.sdp
+            });
+            call.statusText = "Appel en cours · appel de " + call.peerName + "…";
+            callStatus(call.statusText);
+          }
+        })();
+        try { await call.setupPromise; }
+        catch (error) {
+          call.setupPromise = null;
+          if (state.call === call) {
+            callStatus(error.message, true);
+            await stopVoiceCall(true);
+          }
+          throw error;
+        }
+      }
+      async function startVoiceCall(address) {
+        var data = await api("/api/calls/start", { method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ address: address }) });
+        var call = { id: data.call_id, peerName: data.peer.display_name || data.peer.username,
+          peerAddress: data.peer.address, role: "caller", statusText: "Préparation de l’appel…" };
+        state.call = call;
+        state.incomingCall = null;
+        renderCallOverlay();
+        await setupPeerConnection(call, null);
+      }
+      async function acceptVoiceCall(callId) {
+        var incoming = state.incomingCall;
+        if (!incoming || incoming.id !== callId) return;
+        var call = { id: incoming.id,
+          peerName: incoming.display_name || incoming.username || incoming.address || "Contact",
+          peerAddress: incoming.address || "", role: "recipient", accepted: false,
+          statusText: "Acceptation de l’appel…" };
+        state.call = call;
+        state.incomingCall = null;
+        renderCallOverlay();
+        try {
+          await sendCallSignal(call, "accept", {});
+          call.accepted = true;
+          var offer = state.pendingOffers[call.id];
+          if (offer) await setupPeerConnection(call, offer);
+          else callStatus("Appel accepté · connexion en cours…");
+        } catch (error) {
+          await stopVoiceCall(false);
+          toast(error.message, true);
+        }
+      }
+      async function rejectVoiceCall(callId) {
+        var incoming = state.incomingCall;
+        if (!incoming || incoming.id !== callId) return;
+        state.incomingCall = null;
+        renderCallOverlay();
+        try {
+          await sendCallSignal({ id: callId }, "reject", {});
+        } catch (error) { toast(error.message, true); }
+      }
+      async function stopVoiceCall(sendSignal) {
+        var call = state.call;
+        state.call = null;
+        if (call) {
+          if (sendSignal) sendCallSignal(call, "hangup", {}).catch(function () {});
+          delete state.pendingOffers[call.id];
+          delete state.pendingIce[call.id];
+          if (call.pc) {
+            call.pc.ontrack = null;
+            call.pc.onicecandidate = null;
+            call.pc.close();
+          }
+          if (call.localStream) call.localStream.getTracks().forEach(function (track) { track.stop(); });
+        }
+        renderCallOverlay();
+      }
+      async function applyCallSignal(signal) {
+        var call = state.call;
+        if (signal.kind === "offer") {
+          if ((call && call.id === signal.call_id)
+              || (state.incomingCall && state.incomingCall.id === signal.call_id)) {
+            state.pendingOffers[signal.call_id] = signal.payload;
+          } else return;
+          if (call && call.id === signal.call_id && call.role === "recipient" && call.accepted) {
+            await setupPeerConnection(call, signal.payload);
+          }
+          return;
+        }
+        if (signal.kind === "ice" && state.incomingCall
+            && state.incomingCall.id === signal.call_id
+            && (!call || call.id !== signal.call_id)) {
+          var incomingCandidate = signal.payload && signal.payload.candidate;
+          if (incomingCandidate) {
+            (state.pendingIce[signal.call_id] || (state.pendingIce[signal.call_id] = []))
+              .push(incomingCandidate);
+          }
+          return;
+        }
+        if (!call || call.id !== signal.call_id) return;
+        if (signal.kind === "answer" && call.pc && !call.pc.remoteDescription) {
+          await call.pc.setRemoteDescription(signal.payload);
+          var pending = state.pendingIce[call.id] || [];
+          for (var index = 0; index < pending.length; index += 1) {
+            await call.pc.addIceCandidate(pending[index]);
+          }
+          delete state.pendingIce[call.id];
+          call.statusText = "Appel connecté · " + call.peerName;
+          callStatus(call.statusText);
+        } else if (signal.kind === "ice") {
+          var candidate = signal.payload && signal.payload.candidate;
+          if (!candidate) return;
+          if (call.pc && call.pc.remoteDescription) await call.pc.addIceCandidate(candidate);
+          else (state.pendingIce[call.id] || (state.pendingIce[call.id] = [])).push(candidate);
+        } else if (signal.kind === "reject") {
+          toast(call.peerName + " a refusé l’appel.");
+          await stopVoiceCall(false);
+        } else if (signal.kind === "hangup") {
+          toast(call.peerName + " a raccroché.");
+          await stopVoiceCall(false);
+        }
+      }
+      async function pollCalls() {
+        if (!state.user || state.pollingCalls) return;
+        state.pollingCalls = true;
+        try {
+          var data = await api("/api/calls/poll?after=" + state.callCursor);
+          state.iceServers = data.ice_servers || state.iceServers || [];
+          if (!state.call && data.incoming && data.incoming.length) {
+            state.incomingCall = data.incoming[0];
+            renderCallOverlay();
+          }
+          for (var i = 0; i < (data.signals || []).length; i += 1) {
+            var signal = data.signals[i];
+            state.callCursor = Math.max(state.callCursor, Number(signal.id) || 0);
+            await applyCallSignal(signal);
+          }
+          if (state.call) {
+            (data.incoming || []).forEach(function (item) {
+              if (item.id !== state.call.id && !state.rejectedIncoming[item.id]) {
+                state.rejectedIncoming[item.id] = true;
+                sendCallSignal({ id: item.id }, "reject", {}).catch(function () {});
+              }
+            });
+          } else if (data.incoming && data.incoming.length) {
+            var incoming = data.incoming[0];
+            if (!state.incomingCall || state.incomingCall.id !== incoming.id) {
+              state.incomingCall = incoming;
+              renderCallOverlay();
+            }
+          } else if (state.incomingCall) {
+            state.incomingCall = null;
+            renderCallOverlay();
+          }
+        } catch (error) {
+          if (error.message.indexOf("Connexion requise") !== -1) return showAuth(error.message);
+          if (!state.callPollFailed) toast(error.message, true);
+          state.callPollFailed = true;
+          return;
+        } finally {
+          state.pollingCalls = false;
+        }
+        state.callPollFailed = false;
+      }
+      function startCallPolling() {
+        clearInterval(state.callTimer);
+        pollCalls();
+        state.callTimer = setInterval(function () {
+          if (!document.hidden) pollCalls();
+        }, 2200);
+      }
+      function formBody(values) { return new URLSearchParams(values); }
+      function toast(message, error) {
+        var box = document.getElementById("toast");
+        box.innerHTML = (error ? icon("close", "sm") : icon("check", "sm")) + "<span>" + escapeHtml(message) + "</span>";
+        box.className = "toast" + (error ? " error" : "");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(function () { box.classList.add("hidden"); }, 3400);
+      }
+      function copyFallback(text) {
+        var input = document.createElement("textarea");
+        input.value = text;
+        input.setAttribute("readonly", "");
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (ignore) {}
+        document.body.removeChild(input);
+        toast(ok ? "Adresse copiée." : "Sélectionne l’adresse et copie-la avec Ctrl+C.", !ok);
+      }
+      function formatDate(value) {
+        if (!value) return "";
+        var parsed = new Date(value);
+        if (isNaN(parsed.getTime())) return String(value);
+        var today = new Date();
+        return parsed.toDateString() === today.toDateString()
+          ? parsed.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+          : parsed.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+      }
+      function avatarHtml(user, cls) {
+        var display = user.display_name || user.username || "T";
+        return '<div class="' + cls + '">' + (user.avatar
+          ? '<img src="/avatar?v=' + Date.now() + '" alt="">' : escapeHtml(display.slice(0, 1).toUpperCase())) + "</div>";
+      }
+      function setAuthMode(mode) {
+        state.authMode = mode;
+        document.querySelectorAll("[data-auth-tab]").forEach(function (tab) {
+          tab.classList.toggle("active", tab.dataset.authTab === mode);
+        });
+        var register = mode === "register";
+        document.getElementById("auth-title").textContent = register ? "Ton espace commence ici." : "Ravi de te revoir.";
+        document.getElementById("auth-subtitle").textContent = register
+          ? "Choisis un identifiant et un mot de passe sécurisé."
+          : "Connecte-toi pour retrouver tes adresses et tes messages.";
+        document.getElementById("auth-submit").querySelector("span").textContent = register ? "Créer mon compte" : "Se connecter";
+        document.getElementById("auth-password").autocomplete = register ? "new-password" : "current-password";
+        document.getElementById("auth-status").textContent = "";
+      }
+      function showAuth(error) {
+        clearInterval(state.timer);
+        clearInterval(state.callTimer);
+        stopVoiceCall(false);
+        if (state.voiceRecorder && state.voiceRecorder.state !== "inactive") {
+          state.discardRecording = true;
+          state.voiceRecorder.stop();
+        }
+        state.incomingCall = null;
+        renderCallOverlay();
+        state.callCursor = 0;
+        state.pendingOffers = {};
+        state.pendingIce = {};
+        state.rejectedIncoming = {};
+        state.user = null;
+        document.getElementById("app-shell").classList.add("hidden");
+        document.getElementById("auth-screen").classList.remove("hidden");
+        if (error) {
+          var status = document.getElementById("auth-status");
+          status.className = "status error";
+          status.textContent = error;
+        }
+      }
+      function setTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        if (state.user) {
+          fetch("/theme", { method: "POST", credentials: "same-origin",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({ theme: theme }) }).catch(function () {});
+        } else {
+          try { localStorage.setItem("tempmail-theme", theme); } catch (ignore) {}
+        }
+      }
+      function renderShell() {
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("app-shell").classList.remove("hidden");
+        document.getElementById("side-name").textContent = state.user.display_name || state.user.username;
+        document.getElementById("side-plan").textContent = state.user.premium ? "Compte VIP" : (state.user.mode === "guest" ? "Mode invité" : "Compte gratuit");
+        document.getElementById("side-avatar").innerHTML = state.user.avatar
+          ? '<img src="/avatar?v=' + Date.now() + '" alt="">' : escapeHtml((state.user.display_name || state.user.username || "T").slice(0, 1).toUpperCase());
+        document.getElementById("admin-nav").classList.toggle("hidden", !state.user.admin);
+        document.documentElement.dataset.theme = state.user.theme || "light";
+        var accents = {
+          violet: ["#6658e8", "#8d68e9"], blue: ["#3478d4", "#58a4e8"],
+          rose: ["#d34d86", "#ed78a0"], emerald: ["#168f78", "#38b89a"],
+          amber: ["#b77a20", "#e0a13c"]
+        };
+        var accent = accents[state.user.accent] || accents.violet;
+        document.documentElement.style.setProperty("--purple", accent[0]);
+        document.documentElement.style.setProperty("--purple-2", accent[1]);
+        updateBadges();
+      }
+      function updateBadges() {
+        document.getElementById("nav-unread").textContent = String(state.unread);
+      }
+      async function loadMe() {
+        var data = await api("/api/me");
+        state.user = data.user;
+        state.mailboxes = data.mailboxes || [];
+        state.activeMailboxId = data.active_mailbox_id;
+        state.groups = data.groups || [];
+        state.mailboxLimit = data.mailbox_limit || 5;
+        state.discordUrl = data.discord_url || "";
+        state.iceServers = data.ice_servers || [];
+        renderShell();
+      }
+      function setView(view) {
+        state.view = view;
+        state.detailId = null;
+        document.querySelectorAll("[data-view]").forEach(function (node) {
+          node.classList.toggle("active", node.dataset.view === view);
+        });
+        document.getElementById("top-title").textContent = titles[view] || "TempMail";
+        var selectedView = view;
+        var finishRender = function () {
+          if (state.view !== selectedView) return;
+          animateMain();
+        };
+        if (view === "home" || view === "inbox") refreshInbox().then(finishRender);
+        else Promise.resolve(renderView()).then(finishRender);
+      }
+      function messageRows(messages) {
+        if (!messages.length) return '<div class="empty-state"><div class="empty-icon">' + icon("inbox", "lg") +
+          '</div><strong>Ta boîte est toute calme</strong><span>Les nouveaux messages apparaîtront ici automatiquement.</span></div>';
+        return messages.map(function (message) {
+          return '<button class="message-row' + (message.seen ? "" : " unread") + '" type="button" data-message="' + Number(message.id) + '">' +
+            '<span class="sender-avatar">' + escapeHtml((message.sender || "?").slice(0, 1).toUpperCase()) + "</span>" +
+            '<span class="message-from">' + escapeHtml(message.sender || "Expéditeur inconnu") + "</span>" +
+            '<span class="message-subject">' + escapeHtml(message.subject || "(sans objet)") + "</span>" +
+            '<span class="message-date">' + escapeHtml(formatDate(message.date)) + "</span></button>";
+        }).join("");
+      }
+      function addressCard() {
+        var box = selectedMailbox();
+        if (!box) return '<section class="panel empty-state"><strong>Aucune adresse pour le moment</strong><button class="button primary" data-action="create-mailbox">Créer mes adresses</button></section>';
+        return '<section class="address-card"><div class="address-icon">' + icon("mail", "lg") +
+          '</div><div class="address-info"><small>Ton adresse temporaire active</small><strong id="active-address">' +
+          escapeHtml(box.address) + '</strong></div><div class="address-actions"><button class="button" data-action="copy-address">' +
+          icon("copy", "sm") + "Copier</button><button class=\"button\" data-action=\"refresh\">" + icon("refresh", "sm") +
+          "Actualiser</button></div></section>";
+      }
+      function stats(data) {
+        return '<section class="stat-grid">' +
+          '<div class="stat-card"><span class="stat-icon">' + icon("inbox") + '</span><div class="stat-copy"><span>Messages reçus</span><strong>' + data.count + '</strong></div></div>' +
+          '<div class="stat-card"><span class="stat-icon">' + icon("mail") + '</span><div class="stat-copy"><span>Non lus</span><strong>' + data.unread + '</strong></div></div>' +
+          '<div class="stat-card"><span class="stat-icon">' + icon("users") + '</span><div class="stat-copy"><span>Mes groupes</span><strong>' + state.groups.length + '</strong></div></div>' +
+          '<div class="stat-card"><span class="stat-icon">' + icon("crown") + '</span><div class="stat-copy"><span>Formule</span><strong style="font-size:14px">' + (state.user.premium ? "VIP" : "Gratuite") + '</strong></div></div></section>';
+      }
+      function inboxPanel(messages) {
+        return '<section class="panel"><div class="toolbar"><div class="eyebrow">Messages récents</div><div class="toolbar-spacer"></div>' +
+          '<select id="mailbox-select" class="field" aria-label="Choisir une adresse" style="width:auto;min-width:170px">' +
+          state.mailboxes.map(function (box) { return '<option value="' + Number(box.id) + '"' +
+            (Number(box.id) === Number(state.activeMailboxId) ? " selected" : "") + ">" +
+            escapeHtml(box.address) + "</option>"; }).join("") +
+          '</select></div><div id="message-list" class="message-list">' + messageRows(messages) + "</div></section>";
+      }
+      function renderHome(data) {
+        var name = state.user.display_name || state.user.username;
+        var list = state.search ? data.messages : data.messages.slice(0, 6);
+        main.innerHTML = '<div class="welcome-row"><div><div class="eyebrow">Ton espace personnel</div><h1>Bonjour, ' +
+          escapeHtml(name) + ' <span aria-hidden="true">✦</span></h1><p>Voici ce qui se passe dans ta boîte aujourd’hui.</p></div>' +
+          '<div class="welcome-date">' + escapeHtml(new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + "</div></div>" +
+          addressCard() + stats(data) +
+          '<div class="section-heading"><div><h2>Ta boîte de réception</h2><p class="subtle">Les messages arrivent automatiquement.</p></div>' +
+          '<button class="button" data-view-link="inbox">Tout voir ' + icon("arrow", "sm") + "</button></div>" +
+          inboxPanel(list);
+        state.messages = data.messages;
+        state.unread = data.unread;
+        updateBadges();
+      }
+      function renderInbox(data) {
+        main.innerHTML = '<div class="welcome-row"><div><div class="eyebrow">Espace privé</div><h1>Boîte de réception</h1>' +
+          '<p>Actualisée automatiquement, sans interrompre ta navigation.</p></div><button class="button" data-action="refresh">' +
+          icon("refresh", "sm") + "Actualiser</button></div>" + addressCard() +
+          '<div class="section-heading"><div><h2>Tous les messages</h2><p class="subtle">Filtre les expéditeurs ou les objets.</p></div></div>' +
+          '<section class="panel"><div class="toolbar"><input id="inbox-filter" class="field" type="search" placeholder="Filtrer les messages…" value="' +
+          escapeHtml(state.search) + '"><div class="toolbar-spacer"></div><span class="subtle">' + data.count + " message(s)</span></div>" +
+          '<div id="message-list" class="message-list">' + messageRows(data.messages) + "</div></section>";
+        state.messages = data.messages;
+        state.unread = data.unread;
+        updateBadges();
+      }
+      async function refreshInbox() {
+        if (!state.user) return;
+        try {
+          var query = new URLSearchParams({ q: state.search });
+          var data = await api("/api/inbox?" + query.toString());
+          // Le rendu remplace #main-content : garder le focus du filtre sinon
+          // la saisie s'arrête après le premier caractère.
+          var active = document.activeElement;
+          var filter = active && active.id === "inbox-filter" ? {
+            start: active.selectionStart, end: active.selectionEnd
+          } : null;
+          if (state.view === "home" && !state.detailId) renderHome(data);
+          else if (state.view === "inbox" && !state.detailId) renderInbox(data);
+          else { state.messages = data.messages; state.unread = data.unread; updateBadges(); }
+          if (filter) {
+            var restored = document.getElementById("inbox-filter");
+            if (restored) {
+              restored.focus();
+              if (filter.start !== null) restored.setSelectionRange(filter.start, filter.end);
+            }
+          }
+        } catch (error) {
+          if (error.message.indexOf("Connexion requise") !== -1) return showAuth(error.message);
+          toast(error.message, true);
+        }
+      }
+      async function showMessage(id) {
+        try {
+          var data = await api("/api/message?id=" + encodeURIComponent(id));
+          var message = data.message;
+          state.detailId = Number(id);
+          state.replyMessage = message;
+          main.innerHTML = '<section class="panel mail-detail"><button class="button" data-action="back-inbox">' +
+            icon("arrow", "sm") + "Retour à la boîte</button><h2>" + escapeHtml(message.subject || "(sans objet)") +
+            '</h2><div class="mail-meta"><span><strong>De :</strong> ' + escapeHtml(message.sender || "") +
+            " &lt;" + escapeHtml(message.addr || "") + "&gt;</span><span><strong>Reçu :</strong> " +
+            escapeHtml(message.date || "") + '</span></div>' +
+            (message.addr ? '<div class="mail-actions"><button class="button primary" data-action="reply-email">' +
+              icon("arrow", "sm") + "Répondre</button></div>" : "") +
+            '<div class="mail-body">' +
+            escapeHtml(message.body || "(Ce message ne contient pas de texte brut.)") + "</div>" +
+            (message.attachments.length ? '<div class="section-heading"><h2>Pièces jointes</h2></div>' +
+              message.attachments.map(function (item) {
+                return '<a class="button" href="' + escapeHtml(item.url) + '">' + icon("attachment", "sm") +
+                  escapeHtml(item.filename) + " · " + Math.ceil(item.size / 1024) + " Ko</a>";
+              }).join(" ") : "") + "</section>";
+          animateMain();
+          var cached = state.messages.find(function (item) { return Number(item.id) === Number(id); });
+          if (cached && !cached.seen) {
+            cached.seen = 1;
+            state.unread = Math.max(0, state.unread - 1);
+          }
+          updateBadges();
+        } catch (error) { toast(error.message, true); }
+      }
+      function renderCompose() {
+        var box = selectedMailbox();
+        var draft = state.composeDraft || {};
+        state.composeDraft = null;
+        main.innerHTML = '<div class="welcome-row"><div><div class="eyebrow">Rédiger</div><h1>Nouveau message</h1>' +
+          '<p>Envoi direct aux membres TempMail ; serveur de messagerie requis pour les adresses externes.</p></div></div>' +
+          '<div class="compose-layout"><form id="compose-form" class="panel compose-panel"><h2>Écrire un e-mail</h2>' +
+          '<label for="reply-to">Adresse de réponse</label><select class="field" id="reply-to" name="reply_to">' +
+          state.mailboxes.map(function (item) { return '<option value="' + escapeHtml(item.address) + '"' +
+            ((draft.reply_to && item.address === draft.reply_to) ||
+              (!draft.reply_to && box && item.id === box.id) ? " selected" : "") + ">" +
+            escapeHtml(item.address) + "</option>"; }).join("") +
+          '</select><label for="to-address">Destinataire</label><input id="to-address" class="field" name="to_addr" type="email" required maxlength="254" placeholder="nom@exemple.com" value="' +
+          escapeHtml(draft.to_addr || "") + '">' +
+          '<label for="mail-subject">Objet</label><input id="mail-subject" class="field" name="subject" required maxlength="200" placeholder="À propos de…" value="' +
+          escapeHtml(draft.subject || "") + '">' +
+          '<label for="mail-body">Message</label><textarea id="mail-body" class="field" name="body" required maxlength="20000" placeholder="Écris ton message…">' +
+          escapeHtml(draft.body || "") + '</textarea>' +
+          '<div id="compose-status" class="status" role="status" aria-live="polite"></div><div class="form-actions"><button class="button primary" type="submit">' +
+          icon("send", "sm") + "Envoyer le message</button></div></form>" +
+          '<aside class="panel compose-side"><h3>Avant d’envoyer</h3><ul><li>Les messages à une adresse TempMail de ce service sont livrés directement.</li>' +
+          '<li>Pour Gmail, Hotmail ou Outlook, l’hébergeur doit avoir un relais SMTP configuré.</li>' +
+          '<li>Les réponses arrivent sur l’adresse de réponse choisie.</li></ul></aside></div>';
+      }
+      async function loadSent() {
+        var data = await api("/api/sent");
+        state.sent = data.messages || [];
+        main.innerHTML = '<div class="welcome-row"><div><div class="eyebrow">Historique</div><h1>Messages envoyés</h1>' +
+          '<p>Retrouve les e-mails envoyés et remis aux autres comptes.</p></div></div><section class="panel">' +
+          (state.sent.length ? state.sent.map(function (item) {
+            return '<article class="message-row" style="cursor:default"><span class="sender-avatar">' + icon("send", "sm") +
+              '</span><span class="message-from">À ' + escapeHtml(item.to_addr) + '</span><span class="message-subject">' +
+              escapeHtml(item.subject) + '</span><span class="message-date">' + escapeHtml(formatDate(item.created * 1000)) +
+              '</span></article>';
+          }).join("") : '<div class="empty-state"><div class="empty-icon">' + icon("send", "lg") +
+            '</div><strong>Rien d’envoyé pour l’instant</strong><span>Tes messages apparaîtront ici.</span></div>') +
+          "</section>";
+      }
+      function renderChatBadges(badges) {
+        return (badges || []).map(function (badge) {
+          var badgeClass = badge === "VIP" ? "vip" : (badge === "ADMIN" ? "admin" : "");
+          return '<span class="badge chat-badge ' + badgeClass + '">' + escapeHtml(badge) + "</span>";
+        }).join("");
+      }
+      function renderReplyQuote(reply) {
+        if (!reply) return "";
+        var preview = reply.body || (reply.has_media ? "GIF" :
+          (reply.has_audio ? "Message vocal" : "Message"));
+        return '<div class="chat-quote"><strong>Réponse à ' + escapeHtml(reply.sender || "membre") +
+          '</strong><span>' + escapeHtml(preview) + "</span></div>";
+      }
+      function renderGroupMessages(messages) {
+        if (!messages.length) return '<div class="empty-state"><div class="empty-icon">' + icon("users", "lg") +
+          '</div><strong>Le début d’une conversation</strong><span>Écris le premier message ou partage une photo.</span></div>';
+        return messages.map(function (item) {
+          return '<article class="chat-message' + (item.mine ? " mine" : "") + '"><div class="chat-bubble">' +
+            '<span class="chat-author">' + escapeHtml(item.sender) + renderChatBadges(item.badges) + '</span>' +
+            (item.body ? '<p class="chat-text">' + escapeHtml(item.body) + "</p>" : "") +
+            (item.image ? '<img class="chat-image" loading="lazy" src="' + escapeHtml(item.image_url) + '" alt="' +
+              (item.image_type === "image/gif" ? "GIF partagé" : "Photo partagée") + '">' : "") +
+            '<time class="chat-time">' + escapeHtml(item.time) + "</time></div></article>";
+        }).join("");
+      }
+      async function openGroup(groupId) {
+        state.selectedGroup = Number(groupId);
+        state.groupCursor = 0;
+        await renderGroups();
+      }
+      async function loadGroupMessages(groupId, append) {
+        if (!Number.isSafeInteger(state.groupCursor) || state.groupCursor < 0) state.groupCursor = 0;
+        var data = await api("/api/groups/messages?group=" + encodeURIComponent(groupId) + "&after=" + (append ? state.groupCursor : 0));
+        var target = document.getElementById("group-stream");
+        if (!target || Number(target.dataset.group) !== Number(groupId)) return;
+        var status = document.getElementById("group-error");
+        if (status) { status.className = "status"; status.textContent = ""; }
+        if (append && data.messages.length) {
+          var empty = target.querySelector(".empty-state"); if (empty) empty.remove();
+          target.insertAdjacentHTML("beforeend", renderGroupMessages(data.messages));
+        } else if (!append) target.innerHTML = renderGroupMessages(data.messages);
+        if (data.messages.length) {
+          state.groupCursor = data.messages[data.messages.length - 1].id;
+          target.scrollTop = target.scrollHeight;
+        }
+      }
+      async function renderGroups() {
+        var data = await api("/api/groups");
+        state.groups = data.groups || [];
+        var group = state.groups.find(function (item) { return Number(item.id) === Number(state.selectedGroup); }) || state.groups[0] || null;
+        if (group) state.selectedGroup = group.id;
+        var links = state.groups.length ? state.groups.map(function (item) {
+          return '<button class="group-item' + (group && item.id === group.id ? " active" : "") +
+            '" data-group-open="' + Number(item.id) + '" type="button"><span class="group-icon">' + icon("users") +
+            '</span><span><strong>' + escapeHtml(item.name) + (item.vip_only ? ' <span class="badge group-vip-badge">VIP</span>' : "") +
+            '</strong><small>' + item.member_count + " membre(s)</small></span></button>";
+        }).join("") : '<div class="empty-state" style="min-height:120px"><strong>Aucun groupe pour le moment</strong><span>Crée un groupe et invite tes amis.</span></div>';
+        main.innerHTML = '<div class="welcome-row"><div><div class="eyebrow">Communauté <span class="badge beta">BÊTA</span></div>' +
+          '<h1>Des conversations à plusieurs.</h1><p>Crée des groupes et partage tes photos pendant la bêta.</p></div></div>' +
+          '<div class="two-column groups-layout"><section class="panel"><div class="section-heading" style="padding:15px 15px 0"><div><h2>Mes groupes</h2></div></div>' +
+          '<div id="groups-list" class="group-list">' + links + '</div><form id="group-create" style="padding:0 13px 15px">' +
+          '<label for="new-group">Créer un groupe</label><div style="display:flex;gap:7px"><input id="new-group" class="field" name="name" required minlength="2" maxlength="40" placeholder="Nom du groupe">' +
+          '<button class="button primary" type="submit" aria-label="Créer un groupe">' + icon("plus") + "</button></div>" +
+          (state.user.premium ? '<label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0">' +
+            '<input type="checkbox" name="vip_only" value="1" style="width:auto"> Réserver ce salon aux membres VIP</label>' :
+            '<p class="subtle">Les salons privés VIP sont réservés aux comptes VIP.</p>') + "</form></section>" +
+          (group ? '<section class="panel group-workspace"><header class="group-head"><span class="group-icon">' + icon("users") +
+            '</span><div><h2>' + escapeHtml(group.name) + (group.vip_only ? ' <span class="badge group-vip-badge">VIP</span>' : "") +
+            '</h2><p>' + group.member_count + " membre(s) · " + (group.vip_only ? "salon privé VIP" : "groupe communautaire") + "</p></div>" +
+            '<button class="button" data-action="invite" data-group="' + Number(group.id) + '">' + icon("plus", "sm") +
+            " Inviter</button></header><div id=\"group-stream\" class=\"chat-stream\" data-group=\"" + Number(group.id) + '\"></div>' +
+            '<div id="group-error" class="status" role="status"></div><form id="group-message" class="chat-compose">' +
+            '<label class="icon-button" for="group-photo" title="Ajouter une photo">' + icon("image") + '</label>' +
+            '<input id="group-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden">' +
+            '<textarea id="group-text" class="field" maxlength="2000" placeholder="Écris un message…"></textarea>' +
+            '<button class="button primary" type="submit" aria-label="Envoyer">' + icon("send") + "</button></form>" +
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><span class="subtle">Photos : JPG, PNG, WebP · 1 Mo · GIF · 4 Mo</span>' +
+            '<span class="subtle">Vocal et appels disponibles dans Messages & appels.</span>' +
+            "</div></section>" : '<section class="panel group-workspace"><div class="empty-state"><div class="empty-icon">' + icon("users", "lg") +
+            '</div><strong>Ton prochain groupe commence ici</strong><span>Les groupes et le partage de photos sont gratuits pendant la bêta.</span></div></section>') +
+          "</div>";
+        if (group) await loadGroupMessages(group.id, false);
+      }
+      function renderDirectMessages(messages) {
+        if (!messages.length) return '<div class="empty-state"><div class="empty-icon">' + icon("chat", "lg") +
+          '</div><strong>Le début d’une conversation</strong><span>Envoie un message, un emoji ou un vocal.</span></div>';
+        return messages.map(function (item) {
+          var reactions = {};
+          (item.reactions || []).forEach(function (reaction) {
+            reactions[reaction.emoji] = reaction;
+          });
+          ["❤️", "😂", "👍"].forEach(function (emoji) {
+            if (!reactions[emoji]) reactions[emoji] = { emoji: emoji, count: 0, mine: false };
+          });
+          return '<article class="chat-message' + (item.mine ? " mine" : "") + '"><div class="chat-bubble">' +
+            '<span class="chat-author">' + escapeHtml(item.sender) + renderChatBadges(item.badges) + '</span>' +
+            renderReplyQuote(item.reply_to) +
+            (item.body ? '<p class="chat-text">' + escapeHtml(item.body) + "</p>" : "") +
+            (item.audio_url ? '<audio class="voice-player" controls preload="none" src="' +
+              escapeHtml(item.audio_url) + '" aria-label="Message vocal"></audio>' : "") +
+            (item.media_url ? '<img class="chat-image" loading="lazy" src="' + escapeHtml(item.media_url) +
+              '" alt="GIF animé partagé">' : "") +
+            '<time class="chat-time">' + escapeHtml(item.time) + "</time>" +
+            '<div class="chat-actions"><button type="button" data-action="reply-chat" data-message="' +
+              Number(item.id) + '">↩ Répondre</button></div><div class="chat-reactions">' +
+            Object.keys(reactions).map(function (emoji) {
+              var reaction = reactions[emoji];
+              return '<button type="button" class="' + (reaction.mine ? "active" : "") +
+                '" data-action="react-chat" data-message="' + Number(item.id) + '" data-emoji="' +
+                escapeHtml(emoji) + '" aria-label="Réagir avec ' + escapeHtml(emoji) + '">' +
+                escapeHtml(emoji) + (reaction.count ? " " + reaction.count : "") + "</button>";
+            }).join("") + "</div></div></article>";
+        }).join("");
+      }
+      function renderChatPeerButtons() {
+        return state.peers.map(function (item) {
+          return '<button class="chat-peer' + (item.address === state.selectedPeer ? " active" : "") +
+            '" type="button" data-peer="' + escapeHtml(item.address) + '"><span class="group-icon">' +
+            icon("user") + '</span><span><strong>' + escapeHtml(item.display_name || item.username) +
+            (item.is_premium ? ' <span class="badge vip">VIP</span>' : "") +
+            (item.is_admin ? ' <span class="badge admin">ADMIN</span>' : "") +
+            '</strong><small>' + escapeHtml(item.status_text || item.address) + "</small></span></button>";
+        }).join("");
+      }
+      async function loadDirectMessages(address, append) {
+        if (!address) return;
+        var target = document.getElementById("direct-stream");
+        if (!target || target.dataset.peer !== address) return;
+        var data = await api("/api/chat/messages?with=" + encodeURIComponent(address) +
+          "&after=" + (append ? state.chatCursor : 0));
+        if (!document.getElementById("direct-stream")
+            || document.getElementById("direct-stream").dataset.peer !== address) return;
+        var status = document.getElementById("direct-error");
+        if (status) { status.className = "status"; status.textContent = ""; }
+        if (append && data.messages.length) {
+          var empty = target.querySelector(".empty-state"); if (empty) empty.remove();
+          target.insertAdjacentHTML("beforeend", renderDirectMessages(data.messages));
+          state.chatMessages = state.chatMessages.concat(data.messages);
+        } else if (!append) {
+          target.innerHTML = renderDirectMessages(data.messages);
+          state.chatMessages = data.messages;
+        }
+        if (data.messages.length) {
+          state.chatCursor = data.messages[data.messages.length - 1].id;
+          target.scrollTop = target.scrollHeight;
+        }
+      }
+      async function renderChats() {
+        state.replyTarget = null;
+        state.selectedGif = null;
+        var data = await api("/api/chat/peers");
+        state.peers = data.peers || [];
+        if (!state.selectedPeer && state.peers.length) state.selectedPeer = state.peers[0].address;
+        var peer = state.peers.find(function (item) {
+          return item.address.toLowerCase() === state.selectedPeer.toLowerCase();
+        });
+        var displayName = peer ? (peer.display_name || peer.username) : state.selectedPeer;
+        var peerButtons = renderChatPeerButtons();
+        var emojis = ["😀", "😂", "🥰", "😉", "😎", "😭", "😮", "🤔", "🙌", "👏", "🙏", "👍",
+          "👎", "❤️", "💜", "🔥", "✨", "🎉", "💯", "✅", "👋", "🤝", "🌟", "☕"];
+        main.innerHTML = '<div class="welcome-row"><div><div class="eyebrow">Espace privé · appels chiffrés par WebRTC</div>' +
+          '<h1>Messages & appels</h1><p>Échange avec les comptes TempMail et lance un appel audio à deux.</p></div></div>' +
+          '<div class="two-column chat-layout"><section class="panel"><div class="section-heading" style="padding:15px 15px 0">' +
+          '<div><h2>Conversations</h2><p class="subtle">Ouvre un compte par son adresse TempMail.</p></div></div>' +
+          '<div class="chat-peer-list">' + (peerButtons || '<div class="empty-state" style="min-height:90px"><strong>Aucune conversation</strong>' +
+          '<span>Commence avec une adresse TempMail.</span></div>') + '</div><form id="chat-open-form" style="padding:0 13px 15px">' +
+          '<label for="chat-address">Nouvelle conversation</label><div style="display:flex;gap:7px">' +
+          '<input id="chat-address" class="field" name="address" type="email" required maxlength="254" placeholder="ami@tempmail…">' +
+          '<button class="button primary" type="submit" aria-label="Ouvrir la conversation">' + icon("arrow") +
+          "</button></div></form></section>" +
+          (state.selectedPeer ? '<section class="panel direct-workspace"><header class="direct-head"><span class="group-icon">' +
+            icon("chat") + '</span><div><h2>' + escapeHtml(displayName || "Conversation") +
+            '</h2><p>' + escapeHtml(state.selectedPeer) + '</p></div><button class="button" type="button" ' +
+            'data-action="start-call" data-address="' + escapeHtml(state.selectedPeer) + '">' +
+            icon("phone", "sm") + 'Appeler</button></header><div id="direct-stream" class="chat-stream" data-peer="' +
+            escapeHtml(state.selectedPeer) + '"></div><div id="direct-error" class="status" role="status"></div>' +
+            '<div class="chat-compose-wrap"><div id="emoji-picker" class="emoji-picker hidden" aria-label="Choisir un emoji">' +
+            emojis.map(function (emoji) { return '<button type="button" data-emoji="' + emoji +
+              '" aria-label="Emoji ' + emoji + '">' + emoji + "</button>"; }).join("") + '</div>' +
+            '<div id="chat-reply-preview" class="reply-preview hidden"></div><div id="gif-preview" class="gif-preview hidden"></div>' +
+            '<form id="chat-message" class="chat-compose"><button class="button" type="button" data-action="toggle-emoji" ' +
+            'aria-label="Choisir un emoji">' + icon("smile") + '</button><textarea id="direct-text" class="field" ' +
+            'maxlength="2000" placeholder="Écris un message…" aria-label="Message"></textarea>' +
+              '<label class="button gif-upload" for="direct-gif" title="Choisir un GIF">GIF</label>' +
+              '<input id="direct-gif" type="file" accept="image/gif" class="hidden">' +
+            '<button id="voice-record-button" class="button" type="button" data-action="record-voice" aria-label="Enregistrer un vocal">' +
+            icon("mic") + '</button><button class="button primary" type="submit" aria-label="Envoyer">' +
+            icon("send") + '</button></form><div id="recording-status" class="call-label" role="status"></div>' +
+            '<div class="subtle">GIF importés depuis ton appareil · 4 Mo maximum · réactions et réponses citées.</div></div></section>' :
+            '<section class="panel direct-workspace"><div class="empty-state"><div class="empty-icon">' + icon("chat", "lg") +
+            '</div><strong>Ta prochaine conversation est ici</strong><span>Saisis l’adresse TempMail d’un ami pour commencer.</span></div></section>') +
+          "</div>";
+        if (state.selectedPeer) {
+          state.chatCursor = 0;
+          try { await loadDirectMessages(state.selectedPeer, false); }
+          catch (error) {
+            var status = document.getElementById("direct-error");
+            if (status) { status.className = "status error"; status.textContent = error.message; }
+          }
+        }
+      }
+      async function submitDirectMessage(form) {
+        var textarea = document.getElementById("direct-text");
+        var text = textarea.value.trim();
+        var gifInput = document.getElementById("direct-gif");
+        var file = gifInput && gifInput.files[0];
+        if ((!text && !file) || !state.selectedPeer) return;
+        if (file && (file.type !== "image/gif" || file.size > 4 * 1024 * 1024)) {
+          throw new Error("Choisis un GIF de moins de 4 Mo.");
+        }
+        var button = form.querySelector('[type="submit"]');
+        button.disabled = true;
+        try {
+          var replyId = state.replyTarget ? state.replyTarget.id : "";
+          if (file) {
+            var imageData = await new Promise(function (resolve, reject) {
+              var reader = new FileReader();
+              reader.onload = function () { resolve(String(reader.result).split(",")[1] || ""); };
+              reader.onerror = function () { reject(new Error("Lecture du GIF impossible.")); };
+              reader.readAsDataURL(file);
+            });
+            await api("/api/chat/gif", { method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ with: state.selectedPeer, body: text,
+                image_data: imageData, reply_to_id: replyId || null }) });
+          } else {
+            await api("/api/chat/send", { method: "POST", body: formBody({
+              with: state.selectedPeer, body: text, reply_to_id: replyId
+            }) });
+          }
+          textarea.value = "";
+          if (gifInput) gifInput.value = "";
+          state.selectedGif = null;
+          state.replyTarget = null;
+          var gifPreview = document.getElementById("gif-preview");
+          var replyPreview = document.getElementById("chat-reply-preview");
+          if (gifPreview) { gifPreview.classList.add("hidden"); gifPreview.textContent = ""; }
+          if (replyPreview) { replyPreview.classList.add("hidden"); replyPreview.textContent = ""; }
+          var peers = await api("/api/chat/peers");
+          state.peers = peers.peers || [];
+          var list = document.querySelector(".chat-peer-list");
+          if (list) list.innerHTML = renderChatPeerButtons();
+          await loadDirectMessages(state.selectedPeer, true);
+        } finally { button.disabled = false; }
+      }
+      async function toggleVoiceRecording(button) {
+        if (state.voiceRecorder) {
+          if (state.voiceRecorder.state === "recording") {
+            state.voiceRecorder.stop();
+            button.disabled = true;
+          } else {
+            state.voiceRecorder = null;
+            button.innerHTML = icon("mic");
+            button.disabled = false;
+          }
+          return;
+        }
+        if (!state.selectedPeer) throw new Error("Choisis d’abord une conversation.");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia
+            || !window.MediaRecorder) {
+          throw new Error("L’enregistrement vocal nécessite un navigateur compatible et HTTPS.");
+        }
+        var address = state.selectedPeer;
+        var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        var preferred = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"];
+        var mime = preferred.find(function (type) {
+          return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type);
+        });
+        var recorder;
+        try { recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+        catch (error) {
+          stream.getTracks().forEach(function (track) { track.stop(); });
+          throw new Error("Ce navigateur ne prend pas en charge l’enregistrement audio.");
+        }
+        var chunks = [], bytes = 0, tooLarge = false;
+        state.voiceRecorder = recorder;
+        button.innerHTML = icon("close");
+        button.setAttribute("aria-label", "Arrêter l’enregistrement");
+        var status = document.getElementById("recording-status");
+        if (status) { status.className = "voice-recording"; status.textContent = "● Enregistrement…"; }
+        recorder.ondataavailable = function (event) {
+          if (!event.data || !event.data.size) return;
+          bytes += event.data.size;
+          if (bytes > 5 * 1024 * 1024) {
+            tooLarge = true;
+            recorder.stop();
+          } else chunks.push(event.data);
+        };
+        recorder.onerror = function () {
+          if (status) { status.className = "status error"; status.textContent = "Enregistrement vocal interrompu."; }
+        };
+        recorder.onstop = async function () {
+          clearTimeout(state.recordingTimeout);
+          stream.getTracks().forEach(function (track) { track.stop(); });
+          state.voiceRecorder = null;
+          var recordButton = document.getElementById("voice-record-button");
+          if (recordButton) {
+            recordButton.disabled = false;
+            recordButton.innerHTML = icon("mic");
+            recordButton.setAttribute("aria-label", "Enregistrer un vocal");
+          }
+          if (tooLarge) {
+            if (status) { status.className = "status error"; status.textContent = "Vocal trop volumineux (5 Mo maximum)."; }
+            return;
+          }
+          if (state.discardRecording) {
+            state.discardRecording = false;
+            return;
+          }
+          if (!chunks.length) {
+            if (status) { status.className = "call-label"; status.textContent = "Enregistrement annulé."; }
+            return;
+          }
+          try {
+            var blob = new Blob(chunks, { type: recorder.mimeType || chunks[0].type });
+            var dataUrl = await new Promise(function (resolve, reject) {
+              var reader = new FileReader();
+              reader.onload = function () { resolve(String(reader.result).split(",")[1] || ""); };
+              reader.onerror = function () { reject(new Error("Lecture du vocal impossible.")); };
+              reader.readAsDataURL(blob);
+            });
+            await api("/api/chat/voice", { method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ with: address, audio_type: blob.type, audio_data: dataUrl }) });
+            var peers = await api("/api/chat/peers");
+            state.peers = peers.peers || [];
+            var peerList = document.querySelector(".chat-peer-list");
+            if (peerList && state.view === "chats") peerList.innerHTML = renderChatPeerButtons();
+            if (status) { status.className = "status success"; status.textContent = "Vocal envoyé."; }
+            if (state.view === "chats" && state.selectedPeer === address) {
+              await loadDirectMessages(address, true);
+            }
+          } catch (error) {
+            if (status) { status.className = "status error"; status.textContent = error.message; }
+          }
+        };
+        recorder.start(1000);
+        state.recordingTimeout = setTimeout(function () {
+          if (state.voiceRecorder === recorder && recorder.state === "recording") recorder.stop();
+        }, 5 * 60 * 1000);
+      }
+      function renderProfile() {
+        var user = state.user;
+        var mail = selectedMailbox();
+        main.innerHTML = '<div class="welcome-row"><div><div class="eyebrow">Ton compte</div><h1>Mon profil</h1><p>Personnalise ton espace et gère tes adresses.</p></div></div>' +
+          '<div class="profile-grid"><section class="panel profile-panel"><div class="profile-hero">' +
+          avatarHtml(user, "avatar") + '<div><h2>' + escapeHtml(user.display_name || user.username) +
+          '</h2><p>' + (user.premium ? '<span class="badge">VIP actif</span>' : "Compte gratuit") +
+          (user.status_text ? " · " + escapeHtml(user.status_text) : "") + "</p></div></div>" +
+          '<form id="profile-form" class="profile-form"><label for="display-name">Nom affiché</label><input class="field" id="display-name" name="display_name" maxlength="40" required value="' +
+          escapeHtml(user.display_name || user.username) + '"><label for="profile-bio">À propos</label><textarea class="field" id="profile-bio" name="bio" maxlength="240" placeholder="Quelques mots sur toi…">' +
+          escapeHtml(user.bio || "") + '</textarea>' +
+          '<label for="profile-status-text">Statut VIP</label><input class="field" id="profile-status-text" name="status_text" maxlength="80" ' +
+          (user.premium ? "" : "disabled") + ' value="' + escapeHtml(user.status_text || "") +
+          '" placeholder="' + (user.premium ? "Un petit mot à afficher…" : "Réservé aux membres VIP") + '">' +
+          '<label for="profile-accent">Couleur VIP</label><select class="field" id="profile-accent" name="accent" ' +
+          (user.premium ? "" : "disabled") + '><option value="violet">Violet</option><option value="blue">Bleu</option>' +
+          '<option value="rose">Rose</option><option value="emerald">Émeraude</option><option value="amber">Ambre</option></select>' +
+          (user.premium ? "" : '<p class="subtle">Le statut personnalisé et les couleurs sont inclus avec VIP.</p>') +
+          '<button class="button primary" type="submit">' + icon("check", "sm") +
+          "Enregistrer le profil</button><div id=\"profile-status\" class=\"status\" role=\"status\"></div></form>" +
+          '<label for="avatar-file">Photo de profil</label><input id="avatar-file" class="field" type="file" accept="image/jpeg,image/png,image/webp">' +
+          '<div id="avatar-status" class="status" role="status"></div></section>' +
+          '<aside class="panel profile-panel"><div class="eyebrow">Tes adresses</div><h2 style="font-size:17px">Boîtes temporaires</h2>' +
+          '<p class="subtle">Adresse(s) : ' + state.mailboxes.length + " / " + state.mailboxLimit + "</p>" +
+          (mail ? '<div class="vip-status">' + icon("mail", "sm") + "<span>" + escapeHtml(mail.address) + "</span></div>" : "") +
+          '<button class="button" style="margin-top:12px" data-action="create-mailbox" ' +
+          (state.mailboxes.length >= state.mailboxLimit ? "disabled" : "") + ">" + icon("plus", "sm") +
+          "Créer une adresse</button><div class=\"beta-note\">Les photos et les groupes sont gratuits pendant la bêta. Les réponses aux messages reçus restent sur ta boîte.</div></aside></div>";
+        var accentSelect = document.getElementById("profile-accent");
+        if (accentSelect) accentSelect.value = user.accent || "violet";
+      }
+      function renderVip() {
+        main.innerHTML = '<section class="premium-card"><span class="badge beta">OFFRE EN BÊTA</span><h2>' +
+          (state.user.premium ? "Ton accès VIP est actif." : "Plus de place pour tes idées.") + '</h2><p>Découvre l’offre VIP TempMail. L’accès est activé par l’administrateur après confirmation sur Discord ; aucun paiement automatique n’est activé sur ce site.</p>' +
+        '<div class="premium-perks"><div class="premium-perk">' + icon("mail") + '<strong>Jusqu’à 20 adresses</strong><span>5 adresses gratuites, sans frais cachés</span></div>' +
+        '<div class="premium-perk">' + icon("users") + '<strong>Salons privés VIP</strong><span>Crée des groupes réservés aux membres VIP</span></div>' +
+        '<div class="premium-perk">' + icon("spark") + '<strong>Profil personnalisé</strong><span>Statut et palette de couleurs exclusifs</span></div>' +
+        '<div class="premium-perk">' + icon("crown") + '<strong>Badge VIP</strong><span>Un profil qui se démarque</span></div>' +
+        '<div class="premium-perk">' + icon("mic") + '<strong>Vocaux & appels audio</strong><span>Fonctions de messagerie disponibles pour tous</span></div></div>' +
+          (state.discordUrl ? '<a class="button" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(state.discordUrl) + '">' + icon("users", "sm") + "Voir l’offre sur Discord</a>" :
+            '<span class="subtle" style="color:#ffffffc9">Lien Discord à ajouter par l’administrateur dans TEMPMAIL_DISCORD_URL.</span>') +
+          '</section><div class="section-heading"><div><h2>Un service transparent</h2><p class="subtle">Pas de fausse caisse ni de faux paiement.</p></div></div>' +
+          '<section class="panel" style="padding:18px"><p class="subtle">Les e-mails entre comptes TempMail sont livrés directement. Les messages destinés à Gmail, Hotmail ou Outlook nécessitent un relais SMTP configuré et autorisé par l’administrateur du serveur.</p></section>';
+      }
+      async function renderAdmin() {
+        var data = await api("/api/admin/users");
+        var users = data.users || [];
+        main.innerHTML = '<div class="welcome-row"><div><div class="eyebrow">Outils sécurisés</div><h1>Administration</h1>' +
+          '<p>Crée des comptes et gère les accès VIP.</p></div></div><div class="two-column"><form id="admin-create" class="panel compose-panel">' +
+          '<h2>Ajouter un compte</h2><label for="admin-username">Identifiant</label><input id="admin-username" class="field" name="username" minlength="3" maxlength="30" required>' +
+          '<label for="admin-password">Mot de passe temporaire</label><input id="admin-password" class="field" name="password" type="password" minlength="8" maxlength="128" required>' +
+          '<button class="button primary" style="margin-top:14px" type="submit">' + icon("plus", "sm") + "Créer le compte</button></form>" +
+          '<section class="panel"><div class="toolbar"><strong>Comptes</strong><span class="toolbar-spacer"></span><span class="subtle">' + users.length + " total</span></div>" +
+          (users.map(function (member) {
+            return '<article class="message-row" style="grid-template-columns:34px minmax(0,1fr) auto;cursor:default"><span class="sender-avatar">' +
+              escapeHtml((member.username || "?").slice(0, 1).toUpperCase()) + '</span><span class="message-from" style="color:var(--ink)">' +
+              escapeHtml(member.username) + '<br><span class="subtle">' + member.mailbox_count + ' adresse(s)</span></span>' +
+              (member.is_admin ? '<span class="badge">ADMIN</span>' :
+                '<button class="button" data-action="toggle-premium" data-user="' + Number(member.id) +
+                '" data-enabled="' + (member.is_premium ? "0" : "1") + '">' +
+                (member.is_premium ? "Retirer VIP" : "Activer VIP") + "</button>") + "</article>";
+          }).join("") || '<div class="empty-state"><strong>Aucun compte</strong></div>') +
+          "</section></div>";
+      }
+      async function renderView() {
+        try {
+          if (state.view === "compose") return renderCompose();
+          if (state.view === "sent") return await loadSent();
+          if (state.view === "chats") return await renderChats();
+          if (state.view === "groups") return await renderGroups();
+          if (state.view === "profile") return renderProfile();
+          if (state.view === "vip") return renderVip();
+          if (state.view === "admin") return await renderAdmin();
+        } catch (error) { toast(error.message, true); }
+      }
+      async function switchMailbox(id) {
+        await api("/switch", { method: "POST", body: formBody({ account_id: id }) });
+        var data = await api("/api/me");
+        state.mailboxes = data.mailboxes || [];
+        state.activeMailboxId = data.active_mailbox_id;
+        toast("Adresse active mise à jour.");
+        await refreshInbox();
+      }
+      async function createMailbox(button) {
+        if (button) button.disabled = true;
+        try {
+          var data = await api("/api/mailboxes", { method: "POST", body: "" });
+          state.mailboxes = data.mailboxes || [];
+          state.activeMailboxId = data.mailbox.id;
+          toast("Nouvelle adresse créée.");
+          await refreshInbox();
+          if (state.view === "profile") renderProfile();
+        } catch (error) { toast(error.message, true); }
+        finally { if (button) button.disabled = false; }
+      }
+      function openInvite(groupId) {
+        document.getElementById("modal-root").innerHTML = '<div class="overlay" data-action="close-modal"><form id="invite-form" class="modal">' +
+          '<div class="modal-head"><h2>Inviter une personne</h2><button class="icon-button" type="button" data-action="close-modal" aria-label="Fermer">' +
+          icon("close") + '</button></div><p class="subtle">Ajoute un compte TempMail avec son identifiant.</p>' +
+          '<label for="invite-username">Identifiant</label><input id="invite-username" class="field" name="username" required maxlength="30" placeholder="ex. alex">' +
+          '<div class="form-actions"><button class="button" type="button" data-action="close-modal">Annuler</button><button class="button primary" type="submit">Ajouter au groupe</button></div>' +
+          '<div id="invite-status" class="status" role="status"></div></form></div>';
+        state.inviteGroupId = groupId;
+      }
+      async function submitGroupMessage(form) {
+        var button = form.querySelector("button[type=submit]");
+        var textarea = document.getElementById("group-text");
+        var file = document.getElementById("group-photo").files[0];
+        var imageLimit = file && file.type === "image/gif" ? 4 * 1024 * 1024 : 1048576;
+        if (file && (["image/jpeg", "image/png", "image/webp", "image/gif"].indexOf(file.type) < 0
+            || file.size > imageLimit)) {
+          throw new Error(file.type === "image/gif"
+            ? "Choisis un GIF de moins de 4 Mo."
+            : "Choisis une photo JPG, PNG ou WebP de moins de 1 Mo.");
+        }
+        var imageData = "", imageType = "";
+        if (file) {
+          imageType = file.type;
+          imageData = await new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onload = function () { resolve(String(reader.result).split(",")[1] || ""); };
+            reader.onerror = function () { reject(new Error("Lecture de la photo impossible.")); };
+            reader.readAsDataURL(file);
+          });
+        }
+        button.disabled = true;
+        try {
+          await api("/api/groups/send", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ group_id: state.selectedGroup, body: textarea.value, image_type: imageType, image_data: imageData }) });
+          textarea.value = "";
+          document.getElementById("group-photo").value = "";
+          await loadGroupMessages(state.selectedGroup, true);
+        } finally { button.disabled = false; }
+      }
+
+      document.querySelectorAll("[data-auth-tab]").forEach(function (button) {
+        button.addEventListener("click", function () { setAuthMode(button.dataset.authTab); });
+      });
+      document.getElementById("auth-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var button = document.getElementById("auth-submit");
+        var status = document.getElementById("auth-status");
+        var form = event.currentTarget;
+        button.disabled = true; status.className = "status"; status.textContent = "Connexion en cours…";
+        try {
+          await api(state.authMode === "register" ? "/register" : "/login", { method: "POST", body: formBody({
+            username: form.elements.username.value, password: form.elements.password.value
+          }) });
+          await loadMe(); setView("home"); startInboxPolling(); startCallPolling();
+        } catch (error) { status.className = "status error"; status.textContent = error.message; }
+        finally { button.disabled = false; }
+      });
+      document.getElementById("guest-button").addEventListener("click", async function () {
+        var button = this; button.disabled = true;
+        try {
+          await api("/guest", { method: "POST", body: "" });
+          await loadMe(); setView("home"); startInboxPolling(); startCallPolling();
+        }
+        catch (error) { var status = document.getElementById("auth-status"); status.className = "status error"; status.textContent = error.message; }
+        finally { button.disabled = false; }
+      });
+      document.getElementById("logout-button").addEventListener("click", async function () {
+        try { await api("/logout", { method: "POST", body: "" }); showAuth(); }
+        catch (error) { toast(error.message, true); }
+      });
+      document.addEventListener("click", async function (event) {
+        var viewButton = event.target.closest("[data-view], [data-view-link]");
+        if (viewButton) {
+          event.preventDefault();
+          setView(viewButton.dataset.view || viewButton.dataset.viewLink);
+          if (viewButton.dataset.view === "groups" && state.timer) clearInterval(state.timer);
+          if (state.view === "groups") {
+            clearInterval(state.timer);
+            state.timer = setInterval(function () {
+              if (!document.hidden && state.view === "groups" && state.selectedGroup) {
+                var groupId = state.selectedGroup;
+                loadGroupMessages(groupId, true).catch(function (error) {
+                  if (state.view !== "groups" || Number(state.selectedGroup) !== Number(groupId)) return;
+                  var status = document.getElementById("group-error");
+                  if (status) { status.className = "status error"; status.textContent = error.message; }
+                });
+              }
+            }, 3000);
+          } else if (state.view === "chats") {
+            clearInterval(state.timer);
+            state.timer = setInterval(function () {
+              if (!document.hidden && state.view === "chats" && state.selectedPeer) {
+                loadDirectMessages(state.selectedPeer, true).catch(function (error) {
+                  var status = document.getElementById("direct-error");
+                  if (status) { status.className = "status error"; status.textContent = error.message; }
+                });
+              }
+            }, 2500);
+          } else if (state.view === "home" || state.view === "inbox") startInboxPolling();
+          else clearInterval(state.timer);
+          return;
+        }
+        var message = event.target.closest("[data-message]:not([data-action])");
+        if (message) {
+          showMessage(message.dataset.message);
+          return;
+        }
+        var peerButton = event.target.closest("button[data-peer]");
+        if (peerButton) {
+          state.selectedPeer = peerButton.dataset.peer;
+          state.chatCursor = 0;
+          state.replyTarget = null;
+          await renderChats();
+          return;
+        }
+        var groupButton = event.target.closest("[data-group-open]");
+        if (groupButton) {
+          await openGroup(groupButton.dataset.groupOpen);
+          return;
+        }
+        var emojiButton = event.target.closest("[data-emoji]:not([data-action])");
+        if (emojiButton) {
+          var input = document.getElementById("direct-text");
+          if (input) {
+            var start = input.selectionStart, end = input.selectionEnd;
+            input.setRangeText(emojiButton.dataset.emoji, start, end, "end");
+            input.focus();
+          }
+          return;
+        }
+        var action = event.target.closest("[data-action]");
+        if (!action) return;
+        try {
+          if (action.dataset.action === "reply-email") {
+            var source = state.replyMessage;
+            if (!source || !source.addr) throw new Error("Adresse de l’expéditeur introuvable.");
+            var mailbox = selectedMailbox();
+            var subject = String(source.subject || "");
+            if (!/^re\s*:/i.test(subject)) subject = "Re: " + subject;
+            var sourceLines = String(source.body || "(Aucun texte brut.)").slice(0, 12000).split(/\r?\n/);
+            var quoteLines = [], quoteSize = 0;
+            sourceLines.some(function (line) {
+              var allowance = 15000 - quoteSize - 3;
+              if (allowance <= 0) return true;
+              var clipped = line.slice(0, allowance);
+              quoteLines.push("> " + clipped);
+              quoteSize += clipped.length + 3;
+              return clipped.length < line.length;
+            });
+            state.composeDraft = {
+              to_addr: source.addr,
+              reply_to: mailbox ? mailbox.address : "",
+              subject: subject.slice(0, 200),
+              body: "\n\nLe " + String(source.date || "").slice(0, 100) + ", " +
+                String(source.sender || source.addr).slice(0, 200) + " a écrit :\n" +
+                quoteLines.join("\n")
+            };
+            setView("compose");
+            return;
+          }
+          if (action.dataset.action === "reply-chat") {
+            var original = state.chatMessages.find(function (item) {
+              return Number(item.id) === Number(action.dataset.message);
+            });
+            if (!original) throw new Error("Ce message n’est plus disponible.");
+            state.replyTarget = {
+              id: original.id, sender: original.sender, body: original.body,
+              has_audio: !!original.audio_url, has_media: !!original.media_url
+            };
+            var replyBox = document.getElementById("chat-reply-preview");
+            if (replyBox) {
+              replyBox.innerHTML = '<span>Réponse à ' + escapeHtml(original.sender) + " : " +
+                escapeHtml(original.body || (original.media_url ? "GIF" :
+                  (original.audio_url ? "Message vocal" : "Message"))) +
+                '</span><button type="button" data-action="clear-chat-reply" aria-label="Annuler la réponse">×</button>';
+              replyBox.classList.remove("hidden");
+            }
+            document.getElementById("direct-text").focus();
+            return;
+          }
+          if (action.dataset.action === "clear-chat-reply") {
+            state.replyTarget = null;
+            var replyBox = document.getElementById("chat-reply-preview");
+            if (replyBox) { replyBox.classList.add("hidden"); replyBox.textContent = ""; }
+            return;
+          }
+          if (action.dataset.action === "react-chat") {
+            await api("/api/chat/react", { method: "POST", body: formBody({
+              message_id: action.dataset.message, emoji: action.dataset.emoji
+            }) });
+            await loadDirectMessages(state.selectedPeer, false);
+            return;
+          }
+          if (action.dataset.action === "clear-gif") {
+            var gifInput = document.getElementById("direct-gif");
+            var gifPreview = document.getElementById("gif-preview");
+            if (gifInput) gifInput.value = "";
+            state.selectedGif = null;
+            if (gifPreview) { gifPreview.classList.add("hidden"); gifPreview.textContent = ""; }
+            return;
+          }
+          if (action.dataset.action === "refresh") await refreshInbox();
+          if (action.dataset.action === "copy-address") {
+            var box = selectedMailbox(); if (!box) return;
+            // navigator.clipboard n'existe pas sur les origines HTTP non sécurisées
+            // (typique pour l'app .exe) : fallback sur selection + execCommand.
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              try { await navigator.clipboard.writeText(box.address); toast("Adresse copiée."); }
+              catch (ignore) { copyFallback(box.address); }
+            } else copyFallback(box.address);
+          }
+          if (action.dataset.action === "create-mailbox") await createMailbox(action);
+          if (action.dataset.action === "back-inbox") { state.detailId = null; setView("inbox"); }
+          if (action.dataset.action === "invite") openInvite(Number(action.dataset.group));
+          if (action.dataset.action === "toggle-emoji") {
+            var picker = document.getElementById("emoji-picker");
+            if (picker) picker.classList.toggle("hidden");
+          }
+          if (action.dataset.action === "record-voice") await toggleVoiceRecording(action);
+          if (action.dataset.action === "start-call") await startVoiceCall(action.dataset.address);
+          if (action.dataset.action === "accept-call") await acceptVoiceCall(action.dataset.call);
+          if (action.dataset.action === "reject-call") await rejectVoiceCall(action.dataset.call);
+          if (action.dataset.action === "end-call") await stopVoiceCall(true);
+          if (action.dataset.action === "toggle-premium") {
+            await api("/admin/users/premium", { method: "POST", body: formBody({
+              user_id: action.dataset.user, enabled: action.dataset.enabled
+            }) });
+            await renderAdmin(); toast("Accès VIP mis à jour.");
+          }
+          if (action.dataset.action === "close-modal"
+              && (action.tagName === "BUTTON" || event.target === action)) {
+            document.getElementById("modal-root").innerHTML = "";
+          }
+        } catch (error) { toast(error.message, true); }
+      });
+      document.getElementById("global-search").addEventListener("input", function () {
+        state.search = this.value.trim();
+        clearTimeout(state.searchTimer);
+        state.searchTimer = setTimeout(function () {
+          if (state.view === "home" || state.view === "inbox") refreshInbox();
+        }, 220);
+      });
+      document.getElementById("theme-button").addEventListener("click", function () {
+        setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+      });
+      document.getElementById("main-content").addEventListener("change", async function (event) {
+        if (event.target.id === "mailbox-select") {
+          try { await switchMailbox(event.target.value); } catch (error) { toast(error.message, true); }
+        }
+        if (event.target.id === "direct-gif") {
+          var gif = event.target.files[0];
+          var preview = document.getElementById("gif-preview");
+          if (!preview) return;
+          if (!gif) {
+            state.selectedGif = null;
+            preview.classList.add("hidden");
+            preview.textContent = "";
+          } else if (gif.type !== "image/gif" || gif.size > 4 * 1024 * 1024) {
+            event.target.value = "";
+            state.selectedGif = null;
+            preview.classList.add("hidden");
+            preview.textContent = "";
+            toast("Choisis un GIF de moins de 4 Mo.", true);
+          } else {
+            state.selectedGif = gif;
+            preview.innerHTML = '<span>GIF prêt : ' + escapeHtml(gif.name) + " · " +
+              Math.max(1, Math.ceil(gif.size / 1024)) + ' Ko</span><button type="button" ' +
+              'data-action="clear-gif" aria-label="Retirer le GIF">×</button>';
+            preview.classList.remove("hidden");
+          }
+        }
+        if (event.target.id === "avatar-file" && event.target.files[0]) {
+          var file = event.target.files[0], status = document.getElementById("avatar-status");
+          if (file.size > 1048576 || ["image/jpeg", "image/png", "image/webp"].indexOf(file.type) < 0) {
+            status.className = "status error"; status.textContent = "Choisis une image JPG, PNG ou WebP de moins de 1 Mo."; return;
+          }
+          var reader = new FileReader();
+          reader.onload = async function () {
+            try {
+              await api("/avatar", { method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ type: file.type, data: String(reader.result).split(",")[1] }) });
+              state.user.avatar = true; renderShell(); renderProfile(); toast("Photo de profil mise à jour.");
+            } catch (error) { status.className = "status error"; status.textContent = error.message; }
+          };
+          reader.onerror = function () { status.className = "status error"; status.textContent = "Lecture de la photo impossible."; };
+          reader.readAsDataURL(file);
+        }
+      });
+      document.getElementById("main-content").addEventListener("input", function (event) {
+        if (event.target.id !== "inbox-filter") return;
+        state.search = event.target.value.trim();
+        document.getElementById("global-search").value = event.target.value;
+        clearTimeout(state.searchTimer);
+        state.searchTimer = setTimeout(function () {
+          if (state.view === "inbox") refreshInbox();
+        }, 220);
+      });
+      document.getElementById("main-content").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var form = event.target;
+        try {
+          if (form.id === "compose-form") {
+            var button = form.querySelector('[type="submit"]');
+            var status = document.getElementById("compose-status");
+            button.disabled = true; status.textContent = "Envoi…";
+            try {
+              await api("/send", { method: "POST", body: new URLSearchParams(new FormData(form)) });
+              form.reset(); toast("Message envoyé."); status.className = "status success"; status.textContent = "Ton message a été transmis.";
+            } finally { button.disabled = false; }
+          }
+          if (form.id === "profile-form") {
+            var profileData = new URLSearchParams(new FormData(form));
+            await api("/profile", { method: "POST", body: profileData });
+            state.user.display_name = profileData.get("display_name");
+            state.user.bio = profileData.get("bio");
+            if (state.user.premium) {
+              state.user.status_text = profileData.get("status_text") || "";
+              state.user.accent = profileData.get("accent") || "violet";
+            }
+            renderShell(); toast("Profil enregistré."); renderProfile();
+          }
+          if (form.id === "chat-open-form") {
+            state.selectedPeer = form.elements.address.value.trim();
+            state.chatCursor = 0;
+            state.replyTarget = null;
+            await renderChats();
+          }
+          if (form.id === "chat-message") await submitDirectMessage(form);
+          if (form.id === "group-create") {
+            var groupData = await api("/groups/create", { method: "POST", body: new URLSearchParams(new FormData(form)) });
+            state.selectedGroup = groupData.id; await renderGroups(); toast("Groupe créé.");
+          }
+          if (form.id === "invite-form") {
+            await api("/groups/add-member", { method: "POST", body: formBody({
+              group_id: state.inviteGroupId, username: form.elements.username.value
+            }) });
+            document.getElementById("modal-root").innerHTML = "";
+            await renderGroups(); toast("Membre ajouté au groupe.");
+          }
+          if (form.id === "admin-create") {
+            await api("/admin/users/create", { method: "POST", body: new URLSearchParams(new FormData(form)) });
+            form.reset(); await renderAdmin(); toast("Compte créé.");
+          }
+          if (form.id === "group-message") await submitGroupMessage(form);
+        } catch (error) {
+          var statusNode = form.querySelector(".status");
+          if (statusNode) { statusNode.className = "status error"; statusNode.textContent = error.message; }
+          else toast(error.message, true);
+        }
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") document.getElementById("modal-root").innerHTML = "";
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault(); document.getElementById("global-search").focus();
+        }
+      });
+      (async function init() {
+        try {
+          await loadMe();
+          setView("home");
+          startInboxPolling();
+          startCallPolling();
+        } catch (error) {
+          if (error.message.indexOf("Connexion requise") !== -1 || error.message.indexOf("(401)") !== -1) {
+            showAuth();
+          } else {
+            showAuth("Serveur TempMail indisponible. Pour que les e-mails, la connexion et les groupes fonctionnent, déploie le dossier complet sur le serveur Python (pas seulement le fichier HTML).");
+          }
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+build/
+dist/
+*.spec
+*.db
+webview-data/
+*.log
+__pycache__/
+*.pyc
+.env

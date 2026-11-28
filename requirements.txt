@@ -1,0 +1,2 @@
+# TempMail utilise uniquement la bibliothèque standard Python (3.10+).
+# Aucune dépendance à installer sur le serveur d'hébergement.
